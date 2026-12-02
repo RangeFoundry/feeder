@@ -1,0 +1,25 @@
+version = 1
+
+# Everything else: the part generator, scripts, tests, the simulation, the configurator, the site templates and styles, and the documentation and guide text (LICENSE).
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Names and logos: no open license (LICENSES/LicenseRef-Brand.txt).
+[[annotations]]
+path = ["guide/assets/favicon.svg", "guide/assets/logo*.svg", "guide/assets/mark-*.svg", "guide/assets/social-card.png"]
+SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
+SPDX-License-Identifier = "LicenseRef-Brand"
+
+# Hardware: the renders of the generated parts and the BOM (the part generator in feeder/ is code).
+[[annotations]]
+path = ["guide/assets/feeder-*.png", "bom/**"]
+SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
+SPDX-License-Identifier = "CERN-OHL-S-2.0"
+
+# Vendored BuildGuide MkDocs plugin, the released 0.1.6 wheel (its license beside it; components bundled inside the wheel carry their own license files).
+[[annotations]]
+path = "vendor/**"
+SPDX-FileCopyrightText = "2026 BuildGuide contributors"
+SPDX-License-Identifier = "MIT"
