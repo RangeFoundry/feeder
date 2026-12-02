@@ -1,4 +1,4 @@
-"""Build guide data for the BuildGuide MkDocs plugin (https://github.com/OpenReloading/BuildGuide): introduction
+"""Build guide data for the BuildGuide MkDocs plugin (https://github.com/LandinHaus/buildguide): introduction
 BOM checklist and wiring board of the configured feeder. Printed parts and fasteners come from the part builders and the
 assembly, the other bought parts from the BOM file."""
 
