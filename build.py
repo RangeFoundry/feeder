@@ -3,7 +3,7 @@
 Run in the dev container from the project root:
     .venv/bin/python build.py              # build all parts, then pytest
     .venv/bin/python build.py --no-test    # build only
-    .venv/bin/python build.py --assembly   # also build/assembly/: feeder.step, feeder.3mf, viewer.html
+    .venv/bin/python build.py --assembly   # also build/assembly/: feeder.step, feeder.3mf
     .venv/bin/python build.py --variants   # also build/variants/<split>/: body and plate for each body split, with assembly
     .venv/bin/python build.py --plates     # also build/plates/<set>/: plate, exit insert, drop tube and its chain parts per plate
     .venv/bin/python build.py --configurator  # also build/configurator/: print files by content hash and manifest.json for the configurator (variants.py)
@@ -107,7 +107,10 @@ def main() -> int:
         build_assembly(CFG, ROOT / "guide" / "generated" / "assembly", f"Body {CFG.body.split.replace('_', ' ')}, default configuration")
         data = BUILD / "guide" / "buildguide.json"
         data.parent.mkdir(parents=True, exist_ok=True)
-        data.write_text(json.dumps(guide.guide_data([name for name, _ in iter_parts(CFG)]), indent=1), encoding="utf-8")
+        from feeder import export  # noqa: PLC0415
+
+        content = guide.guide_data([name for name, _ in iter_parts(CFG)]) | {"assembly": export.guide_assembly(CFG, data.parent)}
+        data.write_text(json.dumps(content, indent=1), encoding="utf-8")
         print(f"built {data.relative_to(ROOT)}")
         (ROOT / "guide" / "generated" / "steps.md").write_text(guide.steps_markdown(CFG), encoding="utf-8")
         (ROOT / "guide" / "generated" / "steps-detail.md").write_text(guide.steps_detail_markdown(CFG), encoding="utf-8")

@@ -113,14 +113,25 @@ def test_every_electronics_envelope_has_its_nuts():
         assert sum(n for (name, _), n in nuts.items() if name == f"Panel nut, {pp.label}") == 1, pp.label
 
 
-def test_viewer_matrices_place_fasteners_like_the_cad():
-    for f in assembly.fasteners_in_body(CFG):
-        for loc in f.at:
-            m = export._matrix(loc)  # column-major
+def _apply(m: list[float], p: tuple) -> list[float]:
+    return [sum(m[c * 4 + r] * v for c, v in enumerate((*p, 1))) for r in range(3)]
+
+
+def test_assembly_data_places_fasteners_like_the_cad_as_mounted():
+    data, models = export.assembly_data(CFG)
+    parts = {p["id"]: p for p in data["parts"]}
+    tube = parts["stand_tube"]["matrix"]  # as mounted: the stand tube, at 45 deg in the body frame, stands vertical
+    up = [a - b for a, b in zip(_apply(tube, (0, 1, 1)), _apply(tube, (0, 0, 0)), strict=True)]
+    assert up == pytest.approx((0, 0, 1.41421), abs=1e-4) and "slip_clutch_hub_gauge" not in parts  # noqa: PT018
+    groups = assembly.fasteners_in_body(CFG)
+    assert [(f["kind"], f["host"], len(f["instances"])) for f in data["fasteners"]] == [(g.name, g.host, len(g.at)) for g in groups]
+    for f, g in zip(data["fasteners"], groups, strict=True):
+        assert f["model"] in models and f["model"] in data["models"]  # noqa: PT018
+        host = parts[g.host]["matrix"]  # each fastener sits on its host as in the CAD
+        for m, loc in zip(f["instances"], g.at, strict=True):
             for p in ((0, 0, 0), (1, 2, 3)):
                 q = (loc * Pos(*p)).position
-                got = [sum(m[c * 4 + r] * v for c, v in enumerate((*p, 1))) for r in range(3)]
-                assert got == pytest.approx((q.X, q.Y, q.Z), abs=1e-4), f.name
+                assert _apply(m, p) == pytest.approx(_apply(host, (q.X, q.Y, q.Z)), abs=0.01), g.name  # matrices rounded to 5 places
 
 
 def test_hole_tools_size_from_the_config_they_are_given():

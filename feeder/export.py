@@ -1,26 +1,26 @@
-"""Assembly exports: one STEP with a labelled part tree (FreeCAD, Fusion), one 3MF with every part placed, and an
-offline viewer page (feeder/viewer.html with the models inlined)."""
+"""Assembly exports: one STEP with a labelled part tree (FreeCAD, Fusion), one 3MF with every part placed, and the
+assembly steps in the BuildGuide data format with one STL model per part and fastener group."""
 
-import base64
-import json
 import math
-import tempfile
-import urllib.request
 from pathlib import Path
 
-from build123d import Color, Compound, Mesher, export_step, export_stl
+from build123d import (
+    Color,
+    Compound,
+    Cylinder,
+    Mesher,
+    Pos,
+    Rot,
+    export_step,
+    export_stl,
+)
 
 from feeder import assembly
 from feeder.config import Config
 from feeder.parts import case_plate, layout, mount
 from feeder.parts import slip_clutch as sc
 
-THREE = [  # three.js r128, the version the viewer is written for
-    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
-    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js",
-    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js",
-]
-COLORS = {  # STEP and 3MF colours by viewer kind, RGB 0..1
+COLORS = {  # STEP and 3MF colours by part kind, RGB 0..1
     "motor": (0.29, 0.32, 0.35), "steel": (0.49, 0.52, 0.55), "body": (0.56, 0.6, 0.59), "wall": (0.56, 0.6, 0.59),
     "extender": (0.56, 0.6, 0.59), "gate": (0.66, 0.55, 0.88), "exit": (0.75, 0.28, 0.45), "alu": (0.77, 0.79, 0.82), "tool": (0.9, 0.77, 0.23),
     "pla": (0.16, 0.54, 0.49), "ring": (0.48, 0.37, 0.66), "plate": (0.85, 0.79, 0.64), "pla2": (0.75, 0.38, 0.25),
@@ -32,7 +32,7 @@ COLORS = {  # STEP and 3MF colours by viewer kind, RGB 0..1
 
 
 def _steps(cfg: Config) -> list[tuple[str, str]]:
-    """Assembly steps by `Placed.step`, text for the viewer."""
+    """Assembly steps by `Placed.step`: title and text."""
     mt, n = cfg.mount, cfg.clutch.springs_fitted
     split = cfg.body.split
     body_step = {
@@ -68,46 +68,25 @@ def _steps(cfg: Config) -> list[tuple[str, str]]:
 
 
 def used_steps(placed: list) -> list[int]:
-    """The `Placed.step` values that have parts, in order: the viewer shows only these, renumbered."""
+    """The `Placed.step` values that have parts, in order: the assembly view shows only these."""
     return sorted({p.step for p in placed})
 
 
 def _matrix(loc) -> list[float]:
-    """Location as a column-major 4x4 matrix (three.js Matrix4.fromArray)."""
+    """Location as a column-major 4x4 matrix (the BuildGuide `matrix`)."""
     t = loc.wrapped.Transformation()
     rows = [[t.Value(r, c) for c in range(1, 5)] for r in range(1, 4)] + [[0.0, 0.0, 0.0, 1.0]]
     return [round(rows[r][c], 5) for c in range(4) for r in range(4)]
 
 
-def _fastener_text(fs: list, step_of: dict) -> dict:
-    """'n x name' per viewer step, in assembly order."""
-    out: dict = {}
-    for f in sorted(fs, key=lambda f: f.seq):
-        counts = out.setdefault(step_of[f.host], {})
-        counts[f.name] = counts.get(f.name, 0) + len(f.at)
-    return {s: [f"{n} x {name}" for name, n in c.items()] for s, c in out.items()}
 
 
-def _libs(cache: Path) -> str:
-    """three.js inlined from a local cache (filled on the first run), so the page works offline. Without network
-    and cache the page loads them from the CDN."""
-    cache.mkdir(parents=True, exist_ok=True)
-    tags = []
-    for url in THREE:
-        f = cache / url.rsplit("/", 1)[1]
-        if not f.exists():
-            try:
-                f.write_bytes(urllib.request.urlopen(url, timeout=30).read())
-            except OSError:
-                tags.append(f'<script src="{url}"></script>')
-                continue
-        tags.append("<script>\n" + f.read_text(encoding="utf-8").replace("</script", "<\\/script") + "\n</script>")
-    return "\n".join(tags)
+def _hex(rgb: tuple[float, float, float]) -> str:
+    return "#" + "".join(f"{round(v * 255):02x}" for v in rgb)
 
 
-def export_assembly(cfg: Config, out: Path, title: str, inline_libs: bool = True) -> list[Path]:
-    """Write feeder.step, feeder.3mf and viewer.html for `cfg` to `out`. `inline_libs` False: the page loads
-    three.js from the CDN."""
+def export_assembly(cfg: Config, out: Path, title: str) -> list[Path]:
+    """Write feeder.step and feeder.3mf for `cfg` to `out`."""
     out.mkdir(parents=True, exist_ok=True)
     tilt = assembly.body_tilt(cfg)
     placed, fs = assembly.placed(cfg, tilt), assembly.fasteners_in_body(cfg, tilt)
@@ -126,50 +105,67 @@ def export_assembly(cfg: Config, out: Path, title: str, inline_libs: bool = True
     for s in solids:
         mesher.add_shape(s, linear_deflection=0.05, angular_deflection=0.3, part_number=s.label)
     mesher.write(out / "feeder.3mf")
+    return [out / "feeder.step", out / "feeder.3mf"]
 
-    # viewer: steps that have parts, renumbered
-    steps = _steps(cfg)
-    used = used_steps(placed)
+
+def assembly_data(cfg: Config) -> tuple[dict, dict[str, Compound]]:
+    """`assembly` of the BuildGuide data for `cfg`, as mounted (stand tube vertical), and its models by key. Only the
+    steps that have parts; the hub gauge, a tool that comes out again, is left out."""
+    tilt = assembly.body_tilt(cfg)
+    placed, fs = assembly.placed(cfg, tilt), assembly.fasteners_in_body(cfg, tilt)
+    py, pz = mount.pivot_point(cfg)
+    turn = Rot(tilt, 0, 0)  # the body frame turned about the pivot axis (parallel to x) by the tilt
+    mounted = Pos(0, py, pz) * turn * Pos(0, -py, -pz)
+    steps, used = _steps(cfg), used_steps(placed)
     index = {s: i for i, s in enumerate(used)}
-    step_of = {p.name: index[p.step] for p in placed}
-    names = [p.name for p in placed]
-    models, parts, fasteners = {}, [], []
+    step_of = {p.name: p.step for p in placed}
+    shapes: dict[str, Compound] = {}
+    parts: list[dict] = []
 
-    def stl(key: str, shape) -> None:
-        f = Path(tmp) / f"{key}.stl"
-        export_stl(shape, str(f), tolerance=0.05, angular_tolerance=0.3)
-        models[key] = base64.b64encode(f.read_bytes()).decode()
+    def part(name: str, shape: Compound, color: str, step: int, direction: tuple) -> None:
+        lift = 24 + 7 * index[step] if index[step] else 0  # mm from the assembled position while waiting
+        d = (turn * Pos(*direction)).position * lift
+        shapes[name] = shape
+        parts.append({"id": name, "title": name.replace("_", " ").capitalize(), "model": name, "color": color, "step": str(step), "matrix": _matrix(mounted),
+                      "explode": [round(d.X, 3), round(d.Y, 3), round(d.Z, 3)]})
 
-    with tempfile.TemporaryDirectory() as tmp:
-        for p in placed:
-            stl(p.name, p.shape)
-            parts.append(dict(name=p.name, kind=p.kind, step=index[p.step], dir=list(p.explode), tool=p.tool))  # noqa: C408
-        for i, f in enumerate(fs):  # one mesh per group, instanced along its locations
-            stl(f"fastener_{i}", f.shape)
-            fasteners.append(dict(model=f"fastener_{i}", kind=f.kind, host=names.index(f.host), seq=f.seq,  # noqa: C408
-                                  lift=round(f.shape.bounding_box().size.Z + 10, 1), m=[_matrix(loc) for loc in f.at]))
-    ftext = _fastener_text(fs, step_of)
-    pc = layout.pocket_circle_r(cfg)
-    ang = [a for a in case_plate.pocket_angles(cfg) if abs((a - 270 + 180) % 360 - 180) <= 80][::2]
-    z, zc, n = layout.levels(cfg), sc.levels(cfg), cfg.clutch.springs_fitted
-    info = dict(  # noqa: C408
-        eyebrow=f"Feeder · 9mm case feeder · body {cfg.body.split.replace('_', ' ')}",
-        intro=f"{title}. Tilted view: as mounted, tube vertical.",
-        labels={"body": {"arcs": "Body core", "halves": "Body halves", "one_piece": "Body"}[cfg.body.split]},
-        steps=[dict(t=steps[s][0], d=steps[s][1], f=ftext.get(index[s], [])) for s in used],  # noqa: C408
-        spring_step=step_of["slip_clutch_disc"], case_step=step_of[f"case_plate_{cfg.case_plate.caliber}"],
-        parts=parts, fasteners=fasteners, tilt=tilt, tilt_range=list(cfg.mount.tilt_range), pivot=list(mount.pivot_point(cfg)),
-        tube_axis=list(assembly.pivot_axis(tilt, cfg)),
-        cases=dict(rim_d=layout.caliber(cfg).rim_d, length=layout.caliber(cfg).case_length, z0=z.deck_top, r=pc,  # noqa: C408
-                   xy=[[pc * math.cos(math.radians(a)), pc * math.sin(math.radians(a))] for a in ang]),
-        springs=dict(count=n, pcd=cfg.clutch.spring_pcd, od=cfg.spring.od, free=cfg.spring.free_length, rate=cfg.spring.rate,  # noqa: C408
-                     working=sc.spring_working_length(cfg), bottom=zc.ring_floor + cfg.clutch.disc_t - cfg.clutch.spring_pocket_depth_disc - zc.floor_top),
-        slip=[round(sc.slip_torque(n, mu, cfg), 2) for mu in cfg.clutch.friction_mu], clamp=round(sc.clamp_force(n, cfg), 1),
-        plate_d=round(layout.plate_r(cfg) * 2, 1), pockets=layout.pocket_count(cfg), drag=round(layout.plate_drag_torque(cfg), 2),
-        cap_n=round(sc.cap_clamp_force(cfg), 1),
-    )
-    data = f"<script>\nwindow.FEEDER_INFO = {json.dumps(info)};\nwindow.FEEDER_MODELS = {json.dumps(models)};\n</script>"
-    page = (Path(__file__).parent / "viewer.html").read_text(encoding="utf-8")
-    page = page.replace("<!-- LIBS -->", _libs(out.parent / ".three") if inline_libs else "\n".join(f'<script src="{u}"></script>' for u in THREE)).replace("<!-- DATA -->", data)
-    (out / "viewer.html").write_text(page, encoding="utf-8")
-    return [out / "feeder.step", out / "feeder.3mf", out / "viewer.html"]
+    for p in placed:
+        if not p.tool:
+            part(p.name, p.shape, _hex(COLORS[p.kind]), p.step, p.explode)
+    # springs and 9mm cases have no build part: tubes at the springs' working length, cases standing on the deck
+    n, zc = cfg.clutch.springs_fitted, sc.levels(cfg)
+    r, length = cfg.spring.od / 2, sc.spring_working_length(cfg)
+    bottom = zc.ring_floor + cfg.clutch.disc_t - cfg.clutch.spring_pocket_depth_disc - zc.floor_top
+    tube = Cylinder(r, length, align=sc.BOTTOM) - Cylinder(r - 0.8, length, align=sc.BOTTOM)
+    springs = [Pos(cfg.clutch.spring_pcd / 2 * math.cos(2 * math.pi * i / n), cfg.clutch.spring_pcd / 2 * math.sin(2 * math.pi * i / n), bottom) * tube for i in range(n)]
+    part("springs", Compound(springs), "#b7bec5", step_of["slip_clutch_disc"], (0.0, 0.0, 1.0))
+    cal, pc = layout.caliber(cfg), layout.pocket_circle_r(cfg)
+    case = Cylinder(cal.rim_d / 2, cal.case_length, align=sc.BOTTOM)
+    angles = [a for a in case_plate.pocket_angles(cfg) if abs((a - 270 + 180) % 360 - 180) <= 80][::2]
+    cases = [Pos(pc * math.cos(math.radians(a)), pc * math.sin(math.radians(a)), layout.levels(cfg).deck_top) * case for a in angles]
+    part("cases", Compound(cases), "#c9a24a", step_of[f"case_plate_{cfg.case_plate.caliber}"], (0.0, 0.0, 1.0))
+
+    fasteners = []
+    for i, f in enumerate(fs):  # one model per group, placed per instance
+        shapes[f"fastener_{i}"] = f.shape
+        fasteners.append({"model": f"fastener_{i}", "kind": f.name, "host": f.host, "order": f.seq,
+                          "explode": round(f.shape.bounding_box().size.Z + 10, 1) if f.seq else 0,  # seq 0: already in the host
+                          "instances": [_matrix(mounted * loc) for loc in f.at]})
+    data = {
+        "note": "As mounted: the stand tube vertical, the body tilted.",
+        "models": {key: f"models/{key}.stl" for key in shapes},
+        "parts": parts,
+        "fasteners": fasteners,
+        "steps": [{"id": str(s), "title": steps[s][0], "text": steps[s][1].replace("`", "")} for s in used],  # plain text
+        "views": [{"title": "As mounted", "azimuth": -10, "elevation": 24}],
+    }
+    return data, shapes
+
+
+def guide_assembly(cfg: Config, folder: Path) -> dict:
+    """`assembly_data` with its models written to `folder`/models, `folder` being the data file's folder."""
+    data, shapes = assembly_data(cfg)
+    (folder / "models").mkdir(parents=True, exist_ok=True)
+    for key, shape in shapes.items():
+        export_stl(shape, str(folder / data["models"][key]), tolerance=0.05, angular_tolerance=0.3)
+    return data

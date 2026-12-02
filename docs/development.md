@@ -10,7 +10,7 @@ Run in the container (prefix `devcontainer exec --docker-path podman --workspace
 |---|---|
 | `.venv/bin/python build.py` | builds every part into `build/<name>.stl` and `.step`, then runs the tests |
 | `.venv/bin/python build.py --no-test` | builds only |
-| `.venv/bin/python build.py --assembly` | also `build/assembly/`: `feeder.step` (part tree), `feeder.3mf` and `viewer.html` (3D assembly steps with every fastener) |
+| `.venv/bin/python build.py --assembly` | also `build/assembly/`: `feeder.step` (part tree) and `feeder.3mf` |
 | `.venv/bin/python build.py --variants` | also `build/variants/<split>/` for each `body.split`: body parts and plate, with an `assembly/` folder |
 | `.venv/bin/python build.py --plates` | also `build/plates/<set>/` for each plate set: plate, exit insert, drop tube and the drop chain parts `drop_spacer`, `drop_angled` and `drop_hose_adapter` |
 | `.venv/bin/python build.py --configurator` | also `build/configurator/`: the print files of every option combination (body split, plate set, extender, tilt link, tube shape, hub) as `<hash>.stl`, identical parts stored once, and `manifest.json` with the part files and BOM rows per choice |
@@ -22,7 +22,8 @@ Coverage:
 
 - Floors: `feeder` in `[tool.coverage.report]` of `pyproject.toml`, `sim` in `sim/.coveragerc`. CI (`pages.yml`) runs both on the whole suite.
 - Raise a floor when coverage rises, keep it a little below the measured value.
-- Not measured: `sim/__main__.py` (CLI of the hours-long sweeps). `feeder/export.py` (assembly viewer export) runs only in `build.py --assembly`, so its tests-only coverage is low.
+- `coverage.xml` is written without the settings of `pyproject.toml`, so it holds `feeder` and `sim` with paths from the root.
+- Not measured: `sim/__main__.py` (CLI of the hours-long sweeps). The STEP, 3MF and STL writers of `feeder/export.py` run only in `build.py --assembly` and `--guide`, so its tests-only coverage is low.
 
 ## Dependencies
 
@@ -37,7 +38,7 @@ Coverage:
 
 ## Build guide site
 
-The build guide is a MkDocs site with the [BuildGuide](https://github.com/OpenReloading/BuildGuide) plugin (`mkdocs.yml`, pages in `guide/`): introduction and BOM checklist from `feeder/guide.py`, the introduction's side view from `feeder/side_view.py` (a cut through the assembly), the assembly viewer, tilt and capacity from `docs/design.md`. Nothing generated is committed. In the container:
+The build guide is a MkDocs site with the [BuildGuide](https://github.com/OpenReloading/BuildGuide) plugin (`mkdocs.yml`, pages in `guide/`): introduction and BOM checklist from `feeder/guide.py`, the introduction's side view from `feeder/side_view.py` (a cut through the assembly), the assembly steps from `feeder/export.py` (the BuildGuide assembly view, with one STL model per part in `build/guide/models/`), tilt and capacity from `docs/design.md`. Nothing generated is committed. In the container:
 
 ```
 .venv/bin/pip install -r requirements-guide.txt

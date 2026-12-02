@@ -10,16 +10,12 @@ title: Assembly
 Each step moves its parts in first, then their screws, then their nuts. After the [wiring](wiring.md), do the checks in [safety and first run](safety.md) before the first session.
 </div>
 
-<p class="feeder-intro__actions"><a class="md-button md-button--primary" href="../generated/assembly/viewer.html">Open the viewer on its own page</a> <a class="md-button" href="../generated/assembly/feeder.step">STEP part tree</a> <a class="md-button" href="../generated/assembly/feeder.3mf">3MF</a></p>
+<p class="feeder-intro__actions"><a class="md-button" href="../generated/assembly/feeder.step">STEP part tree</a> <a class="md-button" href="../generated/assembly/feeder.3mf">3MF</a></p>
 
-- Mouse: drag to orbit, hold Ctrl or Cmd and scroll to zoom.
-- Phone: pinch to zoom, two fingers to pan, and the Orbit mode button for one-finger orbiting.
+- View: drag or the arrow keys turn it, the wheel or + and - zoom, Home goes back to the first view.
 - Downloads: the assembled feeder as STEP (labelled part tree, for FreeCAD and Fusion) and 3MF.
 
-<div class="assembly-viewer">
-<p class="assembly-viewer__bar">Assembly viewer</p>
-<iframe src="../generated/assembly/viewer.html" title="Feeder assembly steps"></iframe>
-</div>
+<div data-buildguide="assembly"></div>
 
 <div class="print-only" markdown>
 

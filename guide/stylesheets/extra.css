@@ -866,33 +866,7 @@ html .md-footer-meta.md-typeset .md-social__link {
   margin: 0;
 }
 
-/* Assembly viewer: a hairline frame with a label bar above the iframe */
-.md-typeset .assembly-viewer {
-  margin-top: 24px;
-  border: 1px solid var(--line);
-}
-
-.md-typeset .assembly-viewer__bar {
-  margin: 0;
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
-  font-family: var(--md-code-font-family);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.md-typeset .assembly-viewer iframe {
-  display: block;
-  width: 100%;
-  height: 75svh;
-  border: 0;
-}
-
-/* The assembly page prints its step list in place of the viewer */
+/* The assembly page prints its step list in place of the 3D view */
 .print-only {
   display: none;
 }
@@ -902,7 +876,7 @@ html .md-footer-meta.md-typeset .md-social__link {
     display: block;
   }
 
-  .assembly-viewer {
+  [data-buildguide="assembly"] {
     display: none;
   }
 }
