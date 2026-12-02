@@ -216,6 +216,8 @@ jobs:
           path: public
   deploy:
     needs: [latest, build, assemble]
+    # without it, the stable jobs that assemble skips while there is no release skip deploy too
+    if: ${{ !cancelled() && needs.latest.result == 'success' && needs.build.result == 'success' && needs.assemble.result == 'success' }}
     # deployments of different runs queue instead of overlapping
     concurrency:
       group: pages-deploy
