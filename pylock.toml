@@ -80,10 +80,10 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/cf/8c/9677dad226e5aaa
 
 [[packages]]
 name = "coverage"
-version = "7.17.5"
+version = "7.18.0"
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/df/6f/8343e92c0c3c51270f7ed15bb0875e04037caaa2bc415a1ab02a1662da63/coverage-7.17.5-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", upload-time = 2026-11-23T13:53:41Z, size = 265069, hashes = { sha256 = "bf704353a9da00a67bc5965ba46dee91ee472a54369ebc267eeaacfe85ebc0db" } },
-    { url = "https://files.pythonhosted.org/packages/6e/df/233499b340a1ddbd177ef662e3f98d20989b4ebe76e0ab676afc4541a400/coverage-7.17.5-py3-none-any.whl", upload-time = 2026-11-23T13:54:56Z, size = 221196, hashes = { sha256 = "6365cc9f34508faeaaf59ff82b45f6bbda0c823c731039edabc2bd8e774879a7" } },
+    { url = "https://files.pythonhosted.org/packages/78/16/07c10091a730c23358d837452f64766c7927dce346efe6460fbc3c219235/coverage-7.18.0-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", upload-time = 2026-11-29T20:35:24Z, size = 266155, hashes = { sha256 = "425f0b8fa746ecaf110ed3f831295feaf67d6ee539b9887d17c07504d0d464e8" } },
+    { url = "https://files.pythonhosted.org/packages/17/f6/f3064179ce394e3013e95d0c04b9c479893b0ae59cba2a3da35e82618065/coverage-7.18.0-py3-none-any.whl", upload-time = 2026-11-29T20:36:42Z, size = 222287, hashes = { sha256 = "b4f867fe47373534b6caed43cbe3882a0f14766aa272e448a1cfc78595538185" } },
 ]
 
 [[packages]]
@@ -126,10 +126,10 @@ wheels = [
 
 [[packages]]
 name = "fonttools"
-version = "4.68.0"
+version = "4.69.1"
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b7/67/e9f2eb2aed41d4ed251a3c6f66e104685f0a03d8ded7ed87f1f0fc63898c/fonttools-4.68.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", upload-time = 2026-10-27T16:29:10Z, size = 5363969, hashes = { sha256 = "cbb63b26d33acc3eb61f544c22a0cadbe01682fc064b266bb0e33fa66cea853f" } },
-    { url = "https://files.pythonhosted.org/packages/35/74/4ea331ecc65ba05a58b1e4e8ccd604c8a15565f876dfbf93fc2a2ea2e22b/fonttools-4.68.0-py3-none-any.whl", upload-time = 2026-10-27T16:30:24Z, size = 1248357, hashes = { sha256 = "d76f8fdcb6936f5e1045a0c9dd721a4bf11112e60d1e243bfa1d39f06a8b3104" } },
+    { url = "https://files.pythonhosted.org/packages/1b/d2/c1833090bc2598fd907bd30ead74d40460542232e4962a416590880262ca/fonttools-4.69.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", upload-time = 2026-11-25T17:03:13Z, size = 6634523, hashes = { sha256 = "b8049f31d648732458a4b1c7b2e68b5ce90c7f033961990bf3dbfecfe688343c" } },
+    { url = "https://files.pythonhosted.org/packages/43/ef/3575cacafe63d7d78b639e815bb3637cd0a66c6365efc5aed636a92cdb12/fonttools-4.69.1-py3-none-any.whl", upload-time = 2026-11-25T17:04:19Z, size = 1301769, hashes = { sha256 = "20e9dfac71694d9eeae48bb53c877bdf43b914794d69a769940728a1929cc835" } },
 ]
 
 [[packages]]
@@ -242,8 +242,8 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/b5/99/7b1adac7e97ce7b
 
 [[packages]]
 name = "narwhals"
-version = "2.29.0"
-wheels = [{ url = "https://files.pythonhosted.org/packages/9e/2b/20b4b463c3795dc390db8fa6ec2b5c3e0aea90a760f813305da4c33dd814/narwhals-2.29.0-py3-none-any.whl", upload-time = 2026-11-17T15:30:41Z, size = 501718, hashes = { sha256 = "1c69b3dc30240f6e848c5a673cafc86affa44184ecce721e25b7194663ad10dc" } }]
+version = "2.30.0"
+wheels = [{ url = "https://files.pythonhosted.org/packages/44/ba/8a0631253bf37ddfa3b5723bc1d8f955e77b31ed62ed92698137cc0325ac/narwhals-2.30.0-py3-none-any.whl", upload-time = 2026-11-30T14:49:53Z, size = 510243, hashes = { sha256 = "b46b33de7b34d75af41bfcb1e1c4cebf9f0426e2c5d1a72a88e57adae9ffefba" } }]
 
 [[packages]]
 name = "networkx"
@@ -287,13 +287,13 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/25/de/a82acf93bdcca0c
 
 [[packages]]
 name = "packaging"
-version = "26.3"
-wheels = [{ url = "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl", upload-time = 2026-08-04T18:15:27Z, size = 129956, hashes = { sha256 = "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c" } }]
+version = "26.4"
+wheels = [{ url = "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl", upload-time = 2026-11-23T21:44:09Z, size = 140049, hashes = { sha256 = "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2" } }]
 
 [[packages]]
 name = "pandas"
-version = "3.1.1"
-wheels = [{ url = "https://files.pythonhosted.org/packages/23/c3/dcf098d687f1f31c97b9c3869809fa2cdb6598039299167f6dfe0cf0c3a5/pandas-3.1.1-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", upload-time = 2026-11-04T15:06:43Z, size = 12029794, hashes = { sha256 = "326459d8a9be11b5f48c7fc1d63e38ba7cfeaebe5d41bd19e4c5f4f11dc9ac91" } }]
+version = "3.1.2"
+wheels = [{ url = "https://files.pythonhosted.org/packages/43/a2/2b19983a63aa647966b50dcd16a963ab1721a53f79f40f3324130b8bfeaa/pandas-3.1.2-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", upload-time = 2026-11-30T17:13:53Z, size = 12043034, hashes = { sha256 = "e197a15ffe7a712afedbbf28cd3d4149bbf1f08a2bfad48c86141fcf22ec5d01" } }]
 
 [[packages]]
 name = "parso"
@@ -312,8 +312,8 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/1d/f2/1371707ce438ba9
 
 [[packages]]
 name = "platformdirs"
-version = "4.14.8"
-wheels = [{ url = "https://files.pythonhosted.org/packages/5b/be/373cc7341f53bfd3acba3e5db62433fd960a45fcf73ad64a5f4d27e74910/platformdirs-4.14.8-py3-none-any.whl", upload-time = 2026-11-20T08:14:51Z, size = 94267, hashes = { sha256 = "1e34af590de4d978631b751eb2202f2fee4497537a17c1720b12fcf57b331392" } }]
+version = "4.14.9"
+wheels = [{ url = "https://files.pythonhosted.org/packages/3b/e7/fc53dfd2f9469cce9be9c58385bdcdb5087e790c135c9dadd4cc8401bb3d/platformdirs-4.14.9-py3-none-any.whl", upload-time = 2026-11-27T20:53:43Z, size = 94272, hashes = { sha256 = "d0d3a23e7ff282cfa94b77f5a22b81030dcb68ba0430f90c74f4bd8d090782ea" } }]
 
 [[packages]]
 name = "pluggy"

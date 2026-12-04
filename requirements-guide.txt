@@ -4,7 +4,7 @@ mkdocs-material==9.8.2
 mkdocs-buildguide @ file:vendor/mkdocs_buildguide-0.1.6-py3-none-any.whl#sha256=148045dfdd1f926e7d0dcd48572c6fd3f957ee8e6d79becf76d7739ebabf963f
 # Their dependencies that pylock.toml does not already install (docs/development.md "Build guide site")
 attrs==26.1.0
-babel==2.18.0
+babel==2.19.0
 backrefs==8.3.1
 click==8.5.1
 colorama==0.4.6
@@ -12,7 +12,7 @@ ghp-import==2.1.0
 Jinja2==3.1.6
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
-Markdown==3.11.3
+Markdown==3.11.4
 MarkupSafe==3.0.4
 mergedeep==1.3.4
 mkdocs-get-deps==0.2.2
