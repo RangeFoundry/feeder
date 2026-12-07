@@ -1,7 +1,7 @@
 {
   "name": "Feeder",
   "build": { "dockerfile": "Dockerfile" },
-  "runArgs": ["--userns=keep-id"],
+  "runArgs": ["--userns=keep-id", "--ulimit=core=0"],
   "remoteUser": "vscode",
   "updateRemoteUserUID": false,
   "postCreateCommand": "python -m venv .venv && .venv/bin/pip install -r pylock.toml && .venv/bin/pip install --no-deps -e ."
