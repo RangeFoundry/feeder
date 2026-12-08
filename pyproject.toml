@@ -44,7 +44,9 @@ omit = ["sim/__main__.py"]
 
 [tool.coverage.report]
 include = ["feeder/*"]
-fail_under = 94
+# a little below the measured 96.62 percent; precision keeps coverage from rounding the total up to the floor
+fail_under = 96
+precision = 2
 show_missing = true
 skip_covered = true
 
