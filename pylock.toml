@@ -36,8 +36,8 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/16/a2/da58cdab8a69783
 
 [[packages]]
 name = "cachetools"
-version = "7.2.7"
-wheels = [{ url = "https://files.pythonhosted.org/packages/dc/68/211287b89b122a6842b3f078ffecc5a2abd3c0e4362748586f765e2fb3c5/cachetools-7.2.7-py3-none-any.whl", upload-time = 2026-10-28T22:15:15Z, size = 19654, hashes = { sha256 = "88e6b53373a96786d20894fed9ce623ae5b73cbc07421b7a73098db088be69ae" } }]
+version = "7.3.6"
+wheels = [{ url = "https://files.pythonhosted.org/packages/36/4b/7d68cdacd9a19501d2adf5d3a1f67e8cc841b807492a85dc56fd3a75d104/cachetools-7.3.6-py3-none-any.whl", upload-time = 2026-12-01T12:37:01Z, size = 20718, hashes = { sha256 = "93d62f8014df81de88139ebf3dff42534e0d448f69369d1817d9f4eca11f0162" } }]
 
 [[packages]]
 name = "cadquery-ocp-novtk"
