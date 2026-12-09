@@ -23,6 +23,10 @@ updates:
       - dependency-name: mpmath
       - dependency-name: marshmallow
       - dependency-name: webcolors
+      - dependency-name: build123d  # bd-warehouse 0.4.0 needs build123d < 0.14
+        versions: ['>=0.14']
+      - dependency-name: cachetools  # ocp-tessellate 3.7.0 needs cachetools < 8
+        versions: ['>=8']
   - package-ecosystem: docker
     directory: /.devcontainer
     schedule:
