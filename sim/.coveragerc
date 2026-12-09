@@ -1,8 +1,7 @@
-# Floor of the sim package, a little below the measured 94 percent (91 with a warm plate cache in build/sim/cache; lines
-# and branches together); raise it when coverage rises. Checked after the test run: `coverage report --rcfile=sim/.coveragerc`. The measurement setup is in pyproject.toml.
+# Floor of the sim package, 80 percent of lines and branches together, fixed by the handbook's Testing rules. Checked after the test run: `coverage report --rcfile=sim/.coveragerc`. The measurement setup is in pyproject.toml.
 [report]
 include = sim/*
-fail_under = 90
+fail_under = 80
 precision = 2
 show_missing = true
 skip_covered = true
