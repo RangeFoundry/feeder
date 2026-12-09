@@ -34,8 +34,8 @@ include = ["feeder*", "sim*"]
 testpaths = ["tests"]
 pythonpath = ["."]
 
-# Measured by `pytest --cov` over the whole suite. Floors a little below the measured values (feeder 96.62, sim 94 percent,
-# lines and branches together; sim 91 with a warm plate cache); raise them when coverage rises. The sim floor is in sim/.coveragerc.
+# Measured by `pytest --cov` over the whole suite. Floors of 80 percent, lines and branches together, fixed by the handbook's
+# Testing rules. The sim floor is in sim/.coveragerc.
 # Both reports set precision = 2: the total meets the floor at two decimals, not rounded to a whole percent.
 [tool.coverage.run]
 source = ["feeder", "sim"]
@@ -45,7 +45,7 @@ omit = ["sim/__main__.py"]
 
 [tool.coverage.report]
 include = ["feeder/*"]
-fail_under = 96
+fail_under = 80
 precision = 2
 show_missing = true
 skip_covered = true

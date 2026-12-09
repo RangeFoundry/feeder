@@ -21,7 +21,7 @@ Run in the container (prefix `devcontainer exec --docker-path podman --workspace
 Coverage:
 
 - Floors: `feeder` in `[tool.coverage.report]` of `pyproject.toml`, `sim` in `sim/.coveragerc`. CI (`pages.yml`) runs both on the whole suite.
-- Raise a floor when coverage rises, keep it a little below the measured value.
+- The floors are fixed at 80 percent ([Testing](https://github.com/LandinHaus/handbook/blob/main/docs/testing.md#coverage)).
 - Not measured: `sim/__main__.py` (CLI of the hours-long sweeps). `feeder/export.py` (assembly viewer export) runs only in `build.py --assembly`, so its tests-only coverage is low.
 
 ## Dependencies
