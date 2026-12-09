@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/RangeFoundry/feeder/compare/v0.4.0...v0.4.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **coverage:** stop the coverage floors passing by rounding ([#22](https://github.com/RangeFoundry/feeder/issues/22)) ([2bcdd0b](https://github.com/RangeFoundry/feeder/commit/2bcdd0b4ff894fec35702949e9c7cde5aaa9d26b))
+
 ## [0.4.0](https://github.com/RangeFoundry/feeder/compare/v0.3.0...v0.4.0) (2026-12-02)
 
 
