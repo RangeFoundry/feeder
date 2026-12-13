@@ -54,8 +54,9 @@ The build guide is a MkDocs site with the [BuildGuide](https://github.com/Landin
 | root | the newest release whose tag matches `v<major>.<minor>.<patch>`, from its tag | from the release's `configurator-<tag>.tar.gz` |
 | `/next/` | `main`, with `SITE_NEXT=true`, without search indexing | none |
 
-- If a build fails, nothing is deployed. A pull request only builds its own head, as the root.
+- If a build fails, nothing is deployed. A pull request only builds itself merged into `main`, as the root.
 - The build command runs in the release tag's tree too, so it uses only files every release has.
+- The shared workflow passes no `GITHUB_TOKEN` to the build, so `hooks/repo_facts.py` calls the GitHub API without one. When that call is rate-limited, the deployed header has no version, stars or forks.
 - The `github-pages` environment must allow deployments from `main`.
 - `site_url` in `mkdocs.yml` reads `SITE_URL`; the build command sets it to the `/next/` address for that edition.
 

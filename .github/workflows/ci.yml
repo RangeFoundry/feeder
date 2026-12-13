@@ -46,8 +46,8 @@ jobs:
       - run: .venv/bin/pip install -r pylock.toml
       - run: .venv/bin/ruff check .
       - run: .venv/bin/basedpyright --pythonpath .venv/bin/python
-  # `build` is the check the ruleset requires: the tests with the coverage floors, and the guide built as the site
-  # deploy builds it (pages.yml), without deploying
+  # `build` is the check the ruleset requires: the tests with the coverage floors and the guide build (mkdocs --strict),
+  # without deploying. pages.yml builds the deployed site through the shared workflow on its own runner.
   build:
     permissions:
       contents: read

@@ -1,8 +1,8 @@
 name: Build guide
 # The shared Pages workflow (LandinHaus/workflows, docs/ci-conventions.md, section Publishing to Pages) deploys one
 # site: the newest release, built from its tag, at the root and `main` under /next/. A run after the Release workflow
-# and a manual run on main deploy; a pull request only builds its own head. The tests and the required check `build`
-# are in ci.yml.
+# and a manual run on main deploy; a pull request only builds itself merged into main, as the root. The tests and the
+# required check `build` are in ci.yml.
 on:
   pull_request:
   # The called workflow builds main and a release tag it looks up itself, and reads nothing of the Release run.
@@ -57,7 +57,10 @@ jobs:
             exit 1
           fi
         fi
-        # the Pages artifact limit is 1 GB, and it holds both builds
+        # the Pages artifact limit is 1 GB, and it holds both builds: up to 800 MB for the root with the print files,
+        # 200 MB for /next/
+        limit=800
+        if [ "${SITE_NEXT:-}" = true ]; then limit=200; fi
         size=$(du -sm site | cut -f1)
         echo "site: $size MB"
-        test "$size" -lt 400
+        test "$size" -lt "$limit"

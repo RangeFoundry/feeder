@@ -7,8 +7,8 @@ name: Release
 # The pull request opens with the release GitHub App token so that its required checks run without approval (a pull
 # request opened with GITHUB_TOKEN starts no runs until someone approves them). Set the variable RELEASE_APP_CLIENT_ID
 # and the secret RELEASE_APP_PRIVATE_KEY. Without them the job falls back to GITHUB_TOKEN: the owner then approves the
-# runs on the release pull request and starts the Pages workflow by hand after a release, because a release created
-# with GITHUB_TOKEN does not trigger `release: published`.
+# runs on the release pull request. pages.yml runs after each run of this workflow (workflow_run), so the site follows
+# a release without a manual start.
 on:
   push:
     branches: [main]
