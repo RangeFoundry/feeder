@@ -20,7 +20,7 @@ Run in the container (prefix `devcontainer exec --docker-path podman --workspace
 
 Coverage:
 
-- Floors: `feeder` in `[tool.coverage.report]` of `pyproject.toml`, `sim` in `sim/.coveragerc`. CI (`pages.yml`) runs both on the whole suite.
+- Floors: `feeder` in `[tool.coverage.report]` of `pyproject.toml`, `sim` in `sim/.coveragerc`. CI (`ci.yml`, job `build`) runs both on the whole suite.
 - The floors are fixed at 80 percent ([Testing](https://github.com/LandinHaus/handbook/blob/main/docs/testing.md#coverage)).
 - Not measured: `sim/__main__.py` (CLI of the hours-long sweeps). `feeder/export.py` (assembly viewer export) runs only in `build.py --assembly`, so its tests-only coverage is low.
 
@@ -47,17 +47,17 @@ The build guide is a MkDocs site with the [BuildGuide](https://github.com/Landin
 
 `requirements-guide.txt` pins exact versions of every package this adds to the locked environment, without hashes except the BuildGuide plugin, a wheel in `vendor/` pinned by its sha256. To regenerate the pins after changing one of the first three lines or `pylock.toml`: in a new venv on Python 3.14, run `pip install -r pylock.toml` and `pip freeze`, then `pip install -r` the first three lines and `pip freeze` again, and write the packages the second freeze adds below those lines.
 
-`.github/workflows/pages.yml` runs the tests and builds the guide on every pull request (job `build`, a required check). A push to `main`, a published release and a manual run build both editions into one site and deploy it to GitHub Pages:
+`.github/workflows/ci.yml` runs the tests and builds the guide on every pull request (job `build`, a required check). `.github/workflows/pages.yml` calls the shared Pages workflow of [LandinHaus/workflows](https://github.com/LandinHaus/workflows/blob/main/docs/ci-conventions.md#publishing-to-pages) with the build command, the output folder `site` and the release tag pattern. A run after each Release workflow run and a manual run on `main` build both editions into one site and deploy it to GitHub Pages:
 
-| Edition | Built from | Jobs |
+| Edition | Built from | Print files of the configurator |
 |---|---|---|
-| `/next/` | `main`, without the configurator's print files | `build` |
-| root | the latest release, from its tag | `latest` finds the release, then `stable-site` and `stable-configurator` |
+| root | the newest release whose tag matches `v<major>.<minor>.<patch>`, from its tag | from the release's `configurator-<tag>.tar.gz` |
+| `/next/` | `main`, with `SITE_NEXT=true`, without search indexing | none |
 
-- `assemble` merges the editions and `deploy` publishes them. If a build job fails, nothing is deployed.
-- Until the first release exists the root redirects to `/next/`.
-- The `github-pages` environment must allow deployments from `main` and from the release tags (`v*`).
-- `site_url` in `mkdocs.yml` reads `SITE_URL`.
+- If a build fails, nothing is deployed. A pull request only builds its own head, as the root.
+- The build command runs in the release tag's tree too, so it uses only files every release has.
+- The `github-pages` environment must allow deployments from `main`.
+- `site_url` in `mkdocs.yml` reads `SITE_URL`; the build command sets it to the `/next/` address for that edition.
 
 Logo and favicon:
 
@@ -68,7 +68,7 @@ Logo and favicon:
 The configurator page (`guide/configurator.md`, `guide/javascripts/configurator.js`) picks the options, lists the parts and the BOM for the choice and zips the print files in the browser.
 
 - It reads `build/configurator/` through `hooks/configurator_files.py`: run `build.py --no-test --configurator` before `mkdocs build` to see it locally.
-- CI does not build the print files: `./release-configurator.sh` builds them from the release tag and attaches them to the release as `configurator-<tag>.tar.gz`, and the job `stable-configurator` puts them on the root.
+- CI does not build the print files: `./release-configurator.sh` builds them from the release tag and attaches them to the release as `configurator-<tag>.tar.gz` and starts `pages.yml`, whose build of the root puts them on the site.
 - `/next/`, a release without that file and local builds without them show a notice instead. Print files are not published until a first feeder is built and tested, so no release has that file.
 
 Print orientation: `build/<name>.stl` and `.step` are in the modelled orientation (assembly frame for the body). `build/print/<name>.stl` is each part as it goes on the bed (`feeder/printing.py`): flipped where it prints upside down, turned across the bed diagonal where it is wider than the bed.
