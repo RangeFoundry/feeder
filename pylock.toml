@@ -192,8 +192,8 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/88/83/8b987ba95ac0ed9
 
 [[packages]]
 name = "manifold3d"
-version = "3.5.5"
-wheels = [{ url = "https://files.pythonhosted.org/packages/ff/61/98ec11885362bc26222bcff40d300fc201c6aacf5419951b1f7b491db52e/manifold3d-3.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", upload-time = 2026-11-13T03:12:52Z, size = 1342518, hashes = { sha256 = "f2825bc961d939ce15e27dca621656f9aaabf920ef43020c1fdf4fabcdc85a3e" } }]
+version = "4.0.0"
+wheels = [{ url = "https://files.pythonhosted.org/packages/ea/eb/961e68a319a586b04fc4e571c3644e7de4bafa15d99e643907debaa714da/manifold3d-4.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", upload-time = 2026-12-09T05:31:02Z, size = 1573700, hashes = { sha256 = "2f635befae1642256c228ed7a71017e968c80d58adb9acaf61e2a6ef043d89f6" } }]
 
 [[packages]]
 name = "marshmallow"
