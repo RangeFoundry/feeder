@@ -34,7 +34,7 @@ jedi==0.20.2
 joblib==1.6.0
 kiwisolver==1.5.1
 lib3mf==2.5.0
-manifold3d==3.5.5
+manifold3d==4.0.0
 marshmallow==3.26.2
 matplotlib==3.11.2
 matplotlib-inline==0.2.2
