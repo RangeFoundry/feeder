@@ -1,6 +1,6 @@
-# Each group takes minor and patch updates only: a major opens one pull request per dependency and cannot fail the group.
-# Each entry uses the default limit of 5 open version-update pull requests, so 5 open majors keep the weekly group
-# from opening.
+# Each group takes minor and patch updates only: a major opens its own pull request per dependency, so it gets its own
+# review and a failing major does not hold back the patches, unless five version-update pull requests of the entry are
+# open: GitHub's default limit then holds back new ones, the group included, until one is merged or closed.
 # Security updates are grouped the same way, in the *-security groups.
 version: 2
 updates:
