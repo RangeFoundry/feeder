@@ -1,6 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
+    commit-message: { prefix: chore, include: scope }
     directory: /
     schedule:
       interval: weekly
@@ -10,6 +11,7 @@ updates:
       actions:
         patterns: ['*']
   - package-ecosystem: pip
+    commit-message: { prefix: chore, include: scope }
     directory: /
     schedule:
       interval: weekly
@@ -28,6 +30,7 @@ updates:
       - dependency-name: cachetools  # ocp-tessellate 3.7.0 needs cachetools < 8
         versions: ['>=8']
   - package-ecosystem: docker
+    commit-message: { prefix: chore, include: scope }
     directory: /.devcontainer
     schedule:
       interval: weekly
