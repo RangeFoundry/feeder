@@ -462,8 +462,8 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/ff/8e/43d45cf3e18e3f4
 
 [[packages]]
 name = "trimesh"
-version = "5.2.4"
-wheels = [{ url = "https://files.pythonhosted.org/packages/48/6f/e6a7b0d326c48687b1dca2fe0d210c2561e5990526063813aeb5aac49fab/trimesh-5.2.4-py3-none-any.whl", upload-time = 2026-12-10T04:38:29Z, size = 757713, hashes = { sha256 = "7df0c41da5733bc55b701d2ad5a22f2100733c006d6a2a83177c39264d0d1b03" } }]
+version = "5.2.5"
+wheels = [{ url = "https://files.pythonhosted.org/packages/ba/d3/d63f4c5f659f873ae726cfb98638f85264ab1c6f54c45e984dc5172e1129/trimesh-5.2.5-py3-none-any.whl", upload-time = 2026-12-12T16:38:24Z, size = 758714, hashes = { sha256 = "4e0bc8cfa393a2367d3a08a442f9f41e2de36537cb9f258ce7d7cba2d523f503" } }]
 
 [[packages]]
 name = "typing-extensions"
