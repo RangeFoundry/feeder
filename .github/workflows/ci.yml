@@ -96,7 +96,7 @@ jobs:
       - run: .venv/bin/mkdocs build --strict
       - run: |
           .venv/bin/python -m playwright install --with-deps chromium
-          .venv/bin/python -m pytest tests/test_site_a11y.py -q
+          REQUIRE_SITE_A11Y=1 .venv/bin/python -m pytest tests/test_site_a11y.py -q
   # compares a pull request with its base: only a pull request runs the step, the job still reports on merge_group
   dependency-review:
     permissions:

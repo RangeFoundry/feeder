@@ -7,6 +7,7 @@ Run after `build.py --no-test --guide` and `mkdocs build --strict`.
 import functools
 import http.server
 import importlib
+import os
 import threading
 from pathlib import Path
 from urllib.parse import urlparse
@@ -20,6 +21,7 @@ SITE = ROOT / "site"
 AXE_JS = ROOT / "vendor" / "axe-core-4.14.1.min.js"
 WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 SITE_PREFIX = urlparse(social_card.site_value("site_url")).path.rstrip("/")
+REQUIRE_A11Y = bool(os.environ.get("REQUIRE_SITE_A11Y"))
 
 
 def _site_pages() -> list[str]:
@@ -52,7 +54,10 @@ class _SiteHandler(http.server.SimpleHTTPRequestHandler):
 @pytest.fixture(scope="module")
 def site_url():
     if not (SITE / "index.html").is_file():
-        pytest.skip("site/ not built; run `build.py --no-test --guide` and `mkdocs build --strict` first")
+        msg = "site/ not built; run `build.py --no-test --guide` and `mkdocs build --strict` first"
+        if REQUIRE_A11Y:
+            pytest.fail(msg)
+        pytest.skip(msg)
     handler = functools.partial(_SiteHandler, directory=str(SITE))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -66,7 +71,11 @@ def site_url():
 
 @pytest.fixture(scope="module")
 def browser(site_url):
-    sync_playwright = importlib.import_module("playwright.sync_api").sync_playwright
+    sync_playwright = (
+        importlib.import_module("playwright.sync_api").sync_playwright
+        if REQUIRE_A11Y
+        else pytest.importorskip("playwright.sync_api").sync_playwright
+    )
     with sync_playwright() as p:
         b = p.chromium.launch()
         try:

@@ -45,12 +45,12 @@ The build guide is a MkDocs site with [BuildGuide](https://github.com/LandinHaus
 .venv/bin/mkdocs build --strict               # site/
 ```
 
-`requirements-guide.txt` pins exact versions of every package this adds to the locked environment. BuildGuide core 0.4.0 is vendored in `vendor/buildguide-0.4.0.tar.gz` and checked against `vendor/buildguide-0.4.0.SHA256SUMS`. To run the Playwright and axe WCAG 2.2 AA accessibility check on `site/`:
+`requirements-guide.txt` pins exact versions of every package this adds to the locked environment. To regenerate the pins after changing `mkdocs`, `mkdocs-material`, `jsonschema` or `pylock.toml`: in a new venv on Python 3.14, run `pip install -r pylock.toml` and `pip freeze`, then `pip install mkdocs==... mkdocs-material==... jsonschema==...` and `pip freeze` again, and write the packages the second freeze adds below the first two lines. BuildGuide core 0.4.0 is vendored in `vendor/buildguide-0.4.0.tar.gz` and checked against `vendor/buildguide-0.4.0.SHA256SUMS`. To run the Playwright and axe WCAG 2.2 AA accessibility check on `site/`:
 
 ```
 .venv/bin/pip install -r requirements-a11y.txt
 .venv/bin/python -m playwright install chromium
-.venv/bin/python -m pytest tests/test_site_a11y.py -q
+REQUIRE_SITE_A11Y=1 .venv/bin/python -m pytest tests/test_site_a11y.py -q
 ```
 
 `.github/workflows/ci.yml` runs the tests and builds the guide on every pull request (job `build`, a required check). `.github/workflows/pages.yml` calls the shared Pages workflow of [LandinHaus/workflows](https://github.com/LandinHaus/workflows/blob/main/docs/ci-conventions.md#publishing-to-pages) with the build command, the output folder `site` and the release tag pattern. A run after each Release workflow run and a manual run on `main` build both editions into one site and deploy it to GitHub Pages:

@@ -150,7 +150,10 @@
       if (!r.ok) throw new Error(String(r.status));
       manifest = await r.json();
     } catch {
-      $("configurator-unavailable").hidden = false;
+      const notice = $("configurator-unavailable");
+      notice.hidden = false;
+      const body = notice.querySelector("p:last-child");
+      if (body) body.textContent = "This copy of the site has no configurator data. You can still read the options.";
       return;
     }
     form.addEventListener("change", render);
