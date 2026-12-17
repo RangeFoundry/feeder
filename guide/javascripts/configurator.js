@@ -35,20 +35,10 @@
     const c = (current = choice());
     const { parts, bom } = resolve(c);
     const names = Object.keys(parts).sort((a, b) => a.localeCompare(b));
-    $("configurator-result").hidden = !names.length || !bom;
-    if (!names.length || !bom) return;
-    const bytes = await Promise.all(names.map((n) => size(parts[n])));
-    if (current !== c) return; // the options changed meanwhile
-    const unique = new Set(names.map((n) => parts[n]));
-    const total = [...unique].reduce((sum, h) => sum + bytes[names.findIndex((n) => parts[n] === h)], 0);
-    $("configurator-summary").textContent = `${names.length} print files and their license in the zip${total ? `, ${mb(total)}` : ""}.`;
-    $("configurator-parts").replaceChildren(...names.map((n, i) => {
-      const row = document.createElement("tr");
-      row.insertCell().append(...n.split(/(?<=_)/).flatMap((s, j) => (j ? [document.createElement("wbr"), s] : [s]))); // wraps after an underscore
-      cell(row, "1");
-      cell(row, bytes[i] ? mb(bytes[i]) : "");
-      return row;
-    }));
+    const hasFiles = names.length > 0;
+    $("configurator-unavailable").hidden = hasFiles;
+    $("configurator-result").hidden = !bom;
+    if (!bom) return;
     $("configurator-bom").replaceChildren(...bom.map((r) => {
       const row = document.createElement("tr");
       cell(row, r.group);
@@ -66,6 +56,20 @@
     // labels for the phone layout of the parts to buy (table[data-stack] in extra.css)
     const heads = [...$("configurator-bom").closest("table").tHead.rows[0].cells];
     for (const row of $("configurator-bom").rows) heads.forEach((h, i) => (row.cells[i].dataset.label = h.textContent));
+    $("configurator-files").hidden = !hasFiles;
+    if (!hasFiles) return;
+    const bytes = await Promise.all(names.map((n) => size(parts[n])));
+    if (current !== c) return; // the options changed meanwhile
+    const unique = new Set(names.map((n) => parts[n]));
+    const total = [...unique].reduce((sum, h) => sum + bytes[names.findIndex((n) => parts[n] === h)], 0);
+    $("configurator-summary").textContent = `${names.length} print files and their license in the zip${total ? `, ${mb(total)}` : ""}.`;
+    $("configurator-parts").replaceChildren(...names.map((n, i) => {
+      const row = document.createElement("tr");
+      row.insertCell().append(...n.split(/(?<=_)/).flatMap((s, j) => (j ? [document.createElement("wbr"), s] : [s]))); // wraps after an underscore
+      cell(row, "1");
+      cell(row, bytes[i] ? mb(bytes[i]) : "");
+      return row;
+    }));
     $("configurator-status").textContent = "";
   }
 
@@ -147,7 +151,6 @@
       manifest = await r.json();
     } catch {
       $("configurator-unavailable").hidden = false;
-      form.querySelector("fieldset").disabled = true;
       return;
     }
     form.addEventListener("change", render);

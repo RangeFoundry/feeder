@@ -1,8 +1,7 @@
-# Build guide site (build.py --guide, then mkdocs build). Same pins as RangeFoundry/autolever.
+# Build guide site (build.py --guide, then mkdocs build). BuildGuide core 0.4.0 is vendored in vendor/buildguide-0.4.0.tar.gz.
 mkdocs==1.6.1
 mkdocs-material==9.8.2
-mkdocs-buildguide @ file:vendor/mkdocs_buildguide-0.1.6-py3-none-any.whl#sha256=148045dfdd1f926e7d0dcd48572c6fd3f957ee8e6d79becf76d7739ebabf963f
-# Their dependencies that pylock.toml does not already install (docs/development.md "Build guide site")
+# Their dependencies (plus jsonschema for hooks/buildguide.py) that pylock.toml does not already install (docs/development.md "Build guide site")
 attrs==26.1.0
 babel==2.19.0
 backrefs==8.3.1

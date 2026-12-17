@@ -3,11 +3,11 @@
 Run in the dev container from the project root:
     .venv/bin/python build.py              # build all parts, then pytest
     .venv/bin/python build.py --no-test    # build only
-    .venv/bin/python build.py --assembly   # also build/assembly/: feeder.step, feeder.3mf, viewer.html
+    .venv/bin/python build.py --assembly   # also build/assembly/: feeder.step, feeder.3mf
     .venv/bin/python build.py --variants   # also build/variants/<split>/: body and plate for each body split, with assembly
     .venv/bin/python build.py --plates     # also build/plates/<set>/: plate, exit insert, drop tube and its chain parts per plate
     .venv/bin/python build.py --configurator  # also build/configurator/: print files by content hash and manifest.json for the configurator (variants.py)
-    .venv/bin/python build.py --guide      # also the build guide data and assembly for mkdocs build (mkdocs.yml)
+    .venv/bin/python build.py --guide      # also build/guide/{buildguide.json,manifest.json} and guide/generated/ for mkdocs build (mkdocs.yml)
 
 build/<name>.stl and .step are in the modelled orientation, build/print/<name>.stl as the part goes on the bed.
 """
@@ -102,13 +102,18 @@ def main() -> int:
     if args.guide:
         import json  # noqa: PLC0415
 
+        import variants  # noqa: PLC0415
         from feeder import guide, side_view  # noqa: PLC0415
 
-        build_assembly(CFG, ROOT / "guide" / "generated" / "assembly", f"Body {CFG.body.split.replace('_', ' ')}, default configuration")
+        asm_dir = ROOT / "guide" / "generated" / "assembly"
+        build_assembly(CFG, asm_dir, f"Body {CFG.body.split.replace('_', ' ')}, default configuration")
         data = BUILD / "guide" / "buildguide.json"
         data.parent.mkdir(parents=True, exist_ok=True)
-        data.write_text(json.dumps(guide.guide_data([name for name, _ in iter_parts(CFG)]), indent=1), encoding="utf-8")
+        guide_obj = guide.guide_data([name for name, _ in iter_parts(CFG)], models_dir=asm_dir / "models")
+        data.write_text(json.dumps(guide_obj, indent=1), encoding="utf-8")
         print(f"built {data.relative_to(ROOT)}")
+        meta = variants.write_metadata_manifest(BUILD / "guide")
+        print(f"built {meta.relative_to(ROOT)}")
         (ROOT / "guide" / "generated" / "steps.md").write_text(guide.steps_markdown(CFG), encoding="utf-8")
         (ROOT / "guide" / "generated" / "steps-detail.md").write_text(guide.steps_detail_markdown(CFG), encoding="utf-8")
         (ROOT / "guide" / "generated" / "assembly-eyebrow.md").write_text(guide.assembly_eyebrow_markdown(CFG), encoding="utf-8")

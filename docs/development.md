@@ -10,7 +10,7 @@ Run in the container (prefix `devcontainer exec --docker-path podman --workspace
 |---|---|
 | `.venv/bin/python build.py` | builds every part into `build/<name>.stl` and `.step`, then runs the tests |
 | `.venv/bin/python build.py --no-test` | builds only |
-| `.venv/bin/python build.py --assembly` | also `build/assembly/`: `feeder.step` (part tree), `feeder.3mf` and `viewer.html` (3D assembly steps with every fastener) |
+| `.venv/bin/python build.py --assembly` | also `build/assembly/`: `feeder.step` (part tree) and `feeder.3mf` |
 | `.venv/bin/python build.py --variants` | also `build/variants/<split>/` for each `body.split`: body parts and plate, with an `assembly/` folder |
 | `.venv/bin/python build.py --plates` | also `build/plates/<set>/` for each plate set: plate, exit insert, drop tube and the drop chain parts `drop_spacer`, `drop_angled` and `drop_hose_adapter` |
 | `.venv/bin/python build.py --configurator` | also `build/configurator/`: the print files of every option combination (body split, plate set, extender, tilt link, tube shape, hub) as `<hash>.stl`, identical parts stored once, and `manifest.json` with the part files and BOM rows per choice |
@@ -22,7 +22,7 @@ Coverage:
 
 - Floors: `feeder` in `[tool.coverage.report]` of `pyproject.toml`, `sim` in `sim/.coveragerc`. CI (`ci.yml`, job `build`) runs both on the whole suite.
 - The floors are fixed at 80 percent ([Testing](https://github.com/LandinHaus/handbook/blob/main/docs/testing.md#coverage)).
-- Not measured: `sim/__main__.py` (CLI of the hours-long sweeps). `feeder/export.py` (assembly viewer export) runs only in `build.py --assembly`, so its tests-only coverage is low.
+- Not measured: `sim/__main__.py` (CLI of the hours-long sweeps). `feeder/export.py` (assembly export) runs its STEP/3MF export only in `build.py --assembly`, so its tests-only coverage is low.
 
 ## Dependencies
 
@@ -37,15 +37,21 @@ Coverage:
 
 ## Build guide site
 
-The build guide is a MkDocs site with the [BuildGuide](https://github.com/LandinHaus/buildguide) plugin (`mkdocs.yml`, pages in `guide/`): introduction and BOM checklist from `feeder/guide.py`, the introduction's side view from `feeder/side_view.py` (a cut through the assembly), the assembly viewer, tilt and capacity from `docs/design.md`. Nothing generated is committed. In the container:
+The build guide is a MkDocs site with [BuildGuide](https://github.com/LandinHaus/buildguide) core 0.4.0 (`mkdocs.yml`, `hooks/buildguide.py`, pages in `guide/`): introduction, BOM checklist, wiring board and 3D assembly view from `feeder/guide.py`, the introduction's side view from `feeder/side_view.py` (a cut through the assembly), tilt and capacity from `docs/design.md`. Nothing generated is committed. In the container:
 
 ```
 .venv/bin/pip install -r requirements-guide.txt
-.venv/bin/python build.py --no-test --guide   # build/guide/buildguide.json, guide/generated/assembly/
+.venv/bin/python build.py --no-test --guide   # build/guide/{buildguide.json,manifest.json}, guide/generated/assembly/
 .venv/bin/mkdocs build --strict               # site/
 ```
 
-`requirements-guide.txt` pins exact versions of every package this adds to the locked environment, without hashes except the BuildGuide plugin, a wheel in `vendor/` pinned by its sha256. To regenerate the pins after changing one of the first three lines or `pylock.toml`: in a new venv on Python 3.14, run `pip install -r pylock.toml` and `pip freeze`, then `pip install -r` the first three lines and `pip freeze` again, and write the packages the second freeze adds below those lines.
+`requirements-guide.txt` pins exact versions of every package this adds to the locked environment. BuildGuide core 0.4.0 is vendored in `vendor/buildguide-0.4.0.tar.gz` and checked against `vendor/buildguide-0.4.0.SHA256SUMS`. To run the Playwright and axe WCAG 2.2 AA accessibility check on `site/`:
+
+```
+.venv/bin/pip install -r requirements-a11y.txt
+.venv/bin/python -m playwright install chromium
+.venv/bin/python -m pytest tests/test_site_a11y.py -q
+```
 
 `.github/workflows/ci.yml` runs the tests and builds the guide on every pull request (job `build`, a required check). `.github/workflows/pages.yml` calls the shared Pages workflow of [LandinHaus/workflows](https://github.com/LandinHaus/workflows/blob/main/docs/ci-conventions.md#publishing-to-pages) with the build command, the output folder `site` and the release tag pattern. A run after each Release workflow run and a manual run on `main` build both editions into one site and deploy it to GitHub Pages:
 
@@ -68,9 +74,9 @@ Logo and favicon:
 
 The configurator page (`guide/configurator.md`, `guide/javascripts/configurator.js`) picks the options, lists the parts and the BOM for the choice and zips the print files in the browser.
 
-- It reads `build/configurator/` through `hooks/configurator_files.py`: run `build.py --no-test --configurator` before `mkdocs build` to see it locally.
+- It reads `build/configurator/` through `hooks/configurator_files.py`, or falls back to the metadata-only `build/guide/manifest.json` from `build.py --guide` so options and parts to buy stay interactive without print files. Run `build.py --no-test --configurator` before `mkdocs build` to include the STL files locally.
 - CI does not build the print files: `./release-configurator.sh` builds them from the release tag and attaches them to the release as `configurator-<tag>.tar.gz` and starts `pages.yml`, whose build of the root puts them on the site.
-- `/next/`, a release without that file and local builds without them show a notice instead. Print files are not published until a first feeder is built and tested, so no release has that file.
+- `/next/`, a release without that file and local builds without them show a notice for the missing print files while keeping the options and parts-to-buy list interactive. Print files are not published until a first feeder is built and tested, so no release has that file.
 
 Print orientation: `build/<name>.stl` and `.step` are in the modelled orientation (assembly frame for the body). `build/print/<name>.stl` is each part as it goes on the bed (`feeder/printing.py`): flipped where it prints upside down, turned across the bed diagonal where it is wider than the bed.
 

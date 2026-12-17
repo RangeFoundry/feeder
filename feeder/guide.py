@@ -134,7 +134,11 @@ def wiring_board() -> dict:
         "label": "Electronics box wiring",
         "size": [1000, 600],
         "prefix": "wire",
-        "legend": ["Red = +12 V, black = 0 V, sensor cores in their own colours", "Green = selected connection"],
+        "legend": [
+            {"key": "diode", "text": "Silver ring = cathode"},
+            "Red = +12 V, black = 0 V, sensor cores in their own colours",
+            "Green = selected connection",
+        ],
         "colors": {
             "RD": {"line": "#dc2626", "outline": "#7f1d1d"},
             "BK": {"line": "#1f2937", "outline": "#000000"},
@@ -143,6 +147,7 @@ def wiring_board() -> dict:
         },
         "kinds": {
             "box": {"fill": "#f1f5f9", "stroke": "#17202a"},
+            "diode": {"fill": "#f1f5f9", "stroke": "#17202a", "band": True},
             "socket": {"fill": "#1f2937", "stroke": "#1f2937"},
             "sensor": {"fill": "#e8f5ec", "stroke": "#15803d", "pins": {"BN": "#92400e", "BU": "#2563eb", "BK": "#111827"}},
             "join": {"fill": "#f1f5f9", "stroke": "#64748b"},
@@ -150,15 +155,15 @@ def wiring_board() -> dict:
         "rules": {"perTerminal": 2, "exempt": {"kinds": ["join"]}},
         "areas": {"box": {"title": "Electronics box", "at": [40, 170], "size": [920, 410], "color": "#475569"}},
         "parts": WIRING_PARTS,
-        "steps": [{"id": i, "title": t, **({"note": n} if n else {}),
-                   "connections": [{"no": no, "a": a, "b": b, "color": c} for no, a, b, c in wires]}
+        "steps": [{"id": i, "title": t, **({"note": n} if n else {}), "connections": [dict(w) for w in wires]}
                   for i, t, n, wires in WIRING_STEPS],
     }
 
 
-def guide_data(printed: list[str], cfg: Config = CFG) -> dict:
-    """Guide data in the BuildGuide data format, `printed` the part names build.py exports for `cfg`."""
+def guide_data(printed: list[str], cfg: Config = CFG, models_dir: Path | None = None) -> dict:
+    """Guide data in BuildGuide formatVersion 1, `printed` the part names build.py exports for `cfg`."""
     return {
+        "formatVersion": 1,
         "storage": "feeder-buildguide",
         "bom": {
             "note": "Default configuration: body in arcs, Pololu 2693 hub, adjustable tilt link, wall extender. Sizes marked unverified come from seller listings.",
@@ -167,4 +172,5 @@ def guide_data(printed: list[str], cfg: Config = CFG) -> dict:
             "items": bom_items(printed, cfg),
         },
         "boards": {"wiring": wiring_board()},
+        "assembly": export.assembly_data(cfg, models_dir=models_dir),
     }
