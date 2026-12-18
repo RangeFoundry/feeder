@@ -1,0 +1,10 @@
+# The vendored axe-core bundle is minified third-party code; `iz` and `ba` are identifiers of the electronics and mount code.
+[files]
+extend-exclude = ["CHANGELOG.md", "vendor/**", "pylock.toml"]
+
+[default.extend-words]
+iz = "iz"
+iy = "iy"
+ba = "ba"
+# Tricoflex Cristal, the hose product name.
+Cristal = "Cristal"
