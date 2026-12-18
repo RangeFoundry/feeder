@@ -17,7 +17,13 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  # Light for a release pull request that changes only versions and changelogs: the guide it builds is unchanged.
+  release-pr:
+    permissions: { contents: read }
+    uses: LandinHaus/workflows/.github/workflows/release-pr.yml@6e321159371bfeddf2718ba899ec216db65cdb5d # v0.13.2
   pages:
+    needs: release-pr
+    if: ${{ !cancelled() && needs.release-pr.outputs.light != 'true' }}
     permissions: { contents: read, pages: write, id-token: write }
     uses: LandinHaus/workflows/.github/workflows/pages.yml@03c846446f0cb835b9bcba0bf3ae56f07d11a2ad # v0.7.1
     with:
