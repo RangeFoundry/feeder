@@ -12,7 +12,7 @@ Each step moves its parts in first, then their screws, then their nuts. After th
 
 <p class="feeder-intro__actions"><a class="md-button md-button--primary" href="../generated/assembly/feeder.step">STEP part tree</a> <a class="md-button" href="../generated/assembly/feeder.3mf">3MF</a></p>
 
-- Controls: drag or use the arrow keys to turn the view, scroll or pinch to zoom, and step through or play the sequence.
+- Controls: drag or use the arrow keys to turn the view, hold Ctrl or ⌘ and scroll or press + and - to zoom, and step through or play the sequence.
 - Downloads: the assembled feeder as STEP (labelled part tree, for FreeCAD and Fusion) and 3MF.
 
 <div data-buildguide="assembly"></div>

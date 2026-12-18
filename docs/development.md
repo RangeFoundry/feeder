@@ -45,7 +45,7 @@ The build guide is a MkDocs site with [BuildGuide](https://github.com/LandinHaus
 .venv/bin/mkdocs build --strict               # site/
 ```
 
-`requirements-guide.txt` pins exact versions of every package this adds to the locked environment. To regenerate the pins after changing `mkdocs`, `mkdocs-material`, `jsonschema` or `pylock.toml`: in a new venv on Python 3.14, run `pip install -r pylock.toml` and `pip freeze`, then `pip install mkdocs==... mkdocs-material==... jsonschema==...` and `pip freeze` again, and write the packages the second freeze adds below the first two lines. BuildGuide core 0.4.0 is vendored in `vendor/buildguide-0.4.0.tar.gz` and checked against `vendor/buildguide-0.4.0.SHA256SUMS`. To run the Playwright and axe WCAG 2.2 AA accessibility check on `site/`:
+`requirements-guide.txt` pins exact versions of every package this adds to the locked environment. To regenerate the pins after changing `mkdocs`, `mkdocs-material` or `pylock.toml`: in a new venv on Python 3.14, run `pip install -r pylock.toml` and `pip freeze`, then `pip install mkdocs==... mkdocs-material==...` and `pip freeze` again, and write the packages the second freeze adds below the first two lines. BuildGuide core 0.4.0 is vendored in `vendor/buildguide-0.4.0.tar.gz` and checked against `vendor/buildguide-0.4.0.SHA256SUMS`. To run the Playwright and axe WCAG 2.2 AA accessibility check on `site/`:
 
 ```
 .venv/bin/pip install -r requirements-a11y.txt

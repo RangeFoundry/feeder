@@ -114,6 +114,23 @@ def test_guide_data_emits_format_version_1_and_validates_against_schema():
     assert asm["models"]
 
 
+def test_assembly_view_seats_the_springs_at_the_disc_step_and_leaves_tools_out():
+    placed = {p.name: p for p in assembly.placed(CFG)}
+    asm = guide.guide_data([name for name, _ in build.iter_parts()])["assembly"]
+    step = {p["id"]: p["step"] for p in asm["parts"]}
+    springs = [p for p in step if p.startswith("slip_clutch_spring_")]
+    assert len(springs) == CFG.clutch.springs_fitted
+    assert {step[s] for s in springs} == {step["slip_clutch_disc"]}
+    assert not {n for n, p in placed.items() if p.tool} & set(step)
+    for seat in assembly.spring_seats(CFG):
+        spring = seat * assembly.spring(CFG)
+        for host in ("slip_clutch_disc", "slip_clutch_knob"):  # seated in the pockets of both, cutting neither
+            other = placed[host].shape
+            assert spring.distance_to(other) < 0.01, f"spring at {seat} is off {host}"
+            common = spring & other
+            assert (common.volume if common.solids() else 0.0) < 1e-3, f"spring at {seat} cuts {host}"
+
+
 def test_wiring_board_has_wire_gauges_and_diode_bands():
     board = guide.wiring_board()
     assert board["kinds"]["diode"]["band"] is True
