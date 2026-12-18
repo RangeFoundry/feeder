@@ -23,7 +23,7 @@ from feeder.parts import slip_clutch as sc
 EXPLODE_MM = 60.0
 COLORS = {  # STEP, 3MF and assembly view colours by kind, RGB 0..1
     "motor": (0.29, 0.32, 0.35), "steel": (0.49, 0.52, 0.55), "body": (0.56, 0.6, 0.59), "wall": (0.56, 0.6, 0.59),
-    "extender": (0.56, 0.6, 0.59), "gate": (0.66, 0.55, 0.88), "exit": (0.75, 0.28, 0.45), "alu": (0.77, 0.79, 0.82), "tool": (0.9, 0.77, 0.23),
+    "extender": (0.56, 0.6, 0.59), "gate": (0.66, 0.55, 0.88), "exit": (0.75, 0.28, 0.45), "alu": (0.77, 0.79, 0.82), "tool": (0.9, 0.77, 0.23), "spring": (0.72, 0.75, 0.77),
     "pla": (0.16, 0.54, 0.49), "ring": (0.48, 0.37, 0.66), "plate": (0.85, 0.79, 0.64), "pla2": (0.75, 0.38, 0.25),
     "pla3": (0.29, 0.37, 0.56), "cap": (0.18, 0.44, 0.62), "drop": (0.25, 0.6, 0.42), "yoke": (0.66, 0.34, 0.29),
     "clamp": (0.36, 0.44, 0.69), "link": (0.79, 0.64, 0.15), "tube": (0.65, 0.68, 0.71), "screw": (0.2, 0.22, 0.24),
@@ -104,7 +104,10 @@ def _step_ids(titles: list[str]) -> list[str]:
 def assembly_data(cfg: Config, models_dir: Path | None = None, model_prefix: str = "models/") -> dict:
     """Assembly section for BuildGuide formatVersion 1; writes binary STLs to `models_dir` when given."""
     tilt = assembly.body_tilt(cfg)
-    placed, fs = assembly.placed(cfg, tilt), assembly.fasteners_in_body(cfg, tilt)
+    # BuildGuide keeps a part in view from its step on and cannot take one out, so a tool (the hub gauge) is left out:
+    # its step text says how to use it and take it out
+    placed = [p for p in assembly.placed(cfg, tilt) if not p.tool]
+    fs = assembly.fasteners_in_body(cfg, tilt)
     frame, rot = _tilt_frame(tilt, cfg), Rot(X=tilt)
     steps_all = _steps(cfg)
     used = used_steps(placed)
@@ -128,6 +131,20 @@ def assembly_data(cfg: Config, models_dir: Path | None = None, model_prefix: str
             "step": step_id_of[p.step],
             "explode": [round(v.X * EXPLODE_MM, 2), round(v.Y * EXPLODE_MM, 2), round(v.Z * EXPLODE_MM, 2)],
         })
+    # The springs share one model, placed by matrix and drawn coarser: at the parts' tolerance a helix is 1 MB of STL
+    models["slip_clutch_spring"] = f"{model_prefix}slip_clutch_spring.stl"
+    if models_dir is not None:
+        export_stl(assembly.spring(cfg), str(models_dir / "slip_clutch_spring.stl"), tolerance=0.1, angular_tolerance=0.6)
+    disc_step, up = step_id_of[next(p.step for p in placed if p.name == "slip_clutch_disc")], (rot * Pos(0, 0, EXPLODE_MM)).position
+    parts += [{
+        "id": f"slip_clutch_spring_{i}",
+        "title": f"slip clutch spring {i}",
+        "model": "slip_clutch_spring",
+        "color": _hex_color("spring"),
+        "step": disc_step,
+        "matrix": _matrix(frame * seat),
+        "explode": [round(up.X, 2), round(up.Y, 2), round(up.Z, 2)],
+    } for i, seat in enumerate(assembly.spring_seats(cfg))]
     for i, f in enumerate(fs):
         key = f"fastener_{i}"
         models[key] = f"{model_prefix}{key}.stl"
