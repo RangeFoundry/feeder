@@ -53,7 +53,7 @@ The build guide is a MkDocs site with [BuildGuide](https://github.com/LandinHaus
 REQUIRE_SITE_A11Y=1 .venv/bin/python -m pytest tests/test_site_a11y.py -q
 ```
 
-`.github/workflows/ci.yml` runs the tests and builds the guide on every pull request (job `build`, a required check). `.github/workflows/pages.yml` calls the shared Pages workflow of [LandinHaus/workflows](https://github.com/LandinHaus/workflows/blob/main/docs/ci-conventions.md#publishing-to-pages) with the build command, the output folder `site` and the release tag pattern. A run after each Release workflow run and a manual run on `main` build both editions into one site and deploy it to GitHub Pages:
+`.github/workflows/ci.yml` runs the tests and builds the guide on every pull request (job `build`; the required check is `check`, which also lists the shared `gates`). `.github/workflows/pages.yml` calls the shared Pages workflow of [LandinHaus/workflows](https://github.com/LandinHaus/workflows/blob/main/docs/ci-conventions.md#publishing-to-pages) with the build command, the output folder `site` and the release tag pattern. A run after each Release workflow run and a manual run on `main` build both editions into one site and deploy it to GitHub Pages:
 
 | Edition | Built from | Print files of the configurator |
 |---|---|---|
@@ -180,5 +180,3 @@ Other starts, 1.5 rpm, cases spilled of 250 (cases per hour). Spills count from 
 - release-please keeps one release pull request open from those commits.
 - The maintainer merges the release pull request by hand once its checks pass; that tags the version and creates the GitHub Release. No workflow merges it.
 - `./release-configurator.sh` (from a clean checkout) then publishes the configurator's print files for the version in the release manifest on main. The tag and GitHub Release appear only after the Release workflow finishes; until then the script stops with a message, so run it again once it has.
-
-CI runs its own pull request checks (`ci.yml`, `pr-title.yml`), a deviation from the CI checklist in LandinHaus/workflows [`docs/ci-conventions.md`](https://github.com/LandinHaus/workflows/blob/main/docs/ci-conventions.md), which asks for its shared `gates.yml`. [RangeFoundry/.github#16](https://github.com/RangeFoundry/.github/issues/16) moves them to `gates.yml` after the docs pass.
