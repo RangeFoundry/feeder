@@ -46,7 +46,7 @@ jobs:
       - run: .venv/bin/pip install -r pylock.toml
       - run: .venv/bin/ruff check .
       - run: .venv/bin/basedpyright --pythonpath .venv/bin/python
-  # `build` is the check the ruleset requires: the tests with the coverage floors and the guide build (mkdocs --strict),
+  # `build` is the check the ruleset requires: the tests with the coverage floors and the site build (site/),
   # without deploying. pages.yml builds the deployed site through the shared workflow on its own runner.
   build:
     permissions:
@@ -62,7 +62,7 @@ jobs:
       - id: scope
         if: github.event_name == 'pull_request'
         run: |
-          if git diff --name-only HEAD^1 HEAD | grep -qvE '^(docs/.*|guide/[^/]*\.md|[^/]*\.md|mkdocs\.yml|LICENSE)$'; then
+          if git diff --name-only HEAD^1 HEAD | grep -qvE '^(docs/.*|guide/[^/]*\.mdx?|[^/]*\.md|LICENSE)$'; then
             echo "tests=tests" >> "$GITHUB_OUTPUT"
           else
             echo "tests=tests/test_guide.py" >> "$GITHUB_OUTPUT"
@@ -75,7 +75,6 @@ jobs:
       - run: |
           python3 -m venv .venv
           .venv/bin/pip install -r pylock.toml
-          .venv/bin/pip install -r requirements-guide.txt
           .venv/bin/pip install -r requirements-a11y.txt
           .venv/bin/pip install --no-deps -e .
       # guide data in the background while the test files run on the runner's cores
@@ -93,7 +92,17 @@ jobs:
           if [ "$TESTS" = tests ]; then .venv/bin/coverage report --rcfile=sim/.coveragerc || tests=$?; fi
           wait "$guide" || { cat guide.log; exit 1; }
           exit "$tests"
-      - run: .venv/bin/mkdocs build --strict
+      # The site (site/): pnpm pinned by .github/pnpm/package-lock.json, Node from .nvmrc through pnpm, as pages.yml builds it
+      - name: pnpm
+        run: |
+          npm ci --prefix .github/pnpm --ignore-scripts --no-audit --no-fund
+          mkdir -p "$RUNNER_TEMP/pnpm/bin"
+          ln -sf "$PWD/.github/pnpm/node_modules/@pnpm/exe.linux-${RUNNER_ARCH,,}/pnpm" "$RUNNER_TEMP/pnpm/bin/pnpm"
+          echo "PNPM_HOME=$RUNNER_TEMP/pnpm" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/pnpm/bin" >> "$GITHUB_PATH"
+      - run: pnpm runtime set node "$(cat .nvmrc)" -g && pnpm --dir site install --frozen-lockfile --ignore-scripts
+      - run: pnpm --dir site test && pnpm --dir site typecheck
+      - run: pnpm --dir site build
       - run: |
           .venv/bin/python -m playwright install --with-deps chromium
           REQUIRE_SITE_A11Y=1 .venv/bin/python -m pytest tests/test_site_a11y.py -q

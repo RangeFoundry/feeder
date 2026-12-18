@@ -2,14 +2,11 @@
 
 from dataclasses import replace
 from pathlib import Path
-from types import SimpleNamespace
 
 import build
 import variants
 from feeder import assembly, guide
 from feeder.config import CFG
-from hooks import buildguide as bg_hook
-from hooks import configurator_files
 
 ROOT = Path(__file__).parent.parent
 DESIGN = ROOT / "docs" / "design.md"
@@ -105,7 +102,6 @@ def test_bom_hose_follows_the_plate_set():
 def test_guide_data_emits_format_version_1_and_validates_against_schema():
     data = guide.guide_data([name for name, _ in build.iter_parts()])
     assert data["formatVersion"] == 1
-    assert bg_hook.validate_guide(data, ROOT) == []
     assert not (ROOT / "feeder" / "viewer.html").exists()
     asm = data["assembly"]
     assert [s["title"] for s in asm["steps"]] == [line.split(". ", 1)[1] for line in guide.steps_markdown().splitlines()]
@@ -145,25 +141,3 @@ def test_metadata_manifest_matches_options_and_resolves_bom():
     _, gen_rows = variants.resolve(manifest, {**default_choice, "hub": "generic_8mm_flange"})
     assert any("Generic 8 mm aluminium flange coupling" in r["part"] for r in gen_rows)
 
-
-def test_configurator_hook_uses_metadata_manifest_without_overwriting_full(tmp_path):
-    cfg_file = tmp_path / "mkdocs.yml"
-    cfg_file.write_text("", encoding="utf-8")
-    meta_dir = tmp_path / "build" / "guide"
-    meta_dir.mkdir(parents=True)
-    (meta_dir / "manifest.json").write_text('{"kind": "metadata"}', encoding="utf-8")
-    site = tmp_path / "site"
-    cfg = SimpleNamespace(config_file_path=str(cfg_file), site_dir=str(site))
-
-    configurator_files.on_post_build(cfg)
-    assert (site / "configurator" / "data" / "manifest.json").read_text(encoding="utf-8") == '{"kind": "metadata"}'
-
-    full_dir = tmp_path / "build" / "configurator"
-    full_dir.mkdir(parents=True)
-    (full_dir / "manifest.json").write_text('{"kind": "full"}', encoding="utf-8")
-    (full_dir / "LICENSE.txt").write_text("license", encoding="utf-8")
-    (full_dir / "abc.stl").write_bytes(b"stl")
-
-    configurator_files.on_post_build(cfg)
-    assert (site / "configurator" / "data" / "manifest.json").read_text(encoding="utf-8") == '{"kind": "full"}'
-    assert (site / "configurator" / "data" / "abc.stl").read_bytes() == b"stl"

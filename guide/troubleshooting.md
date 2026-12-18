@@ -34,14 +34,14 @@ Find the symptom, try the first fix, then the next. Config values are in `feeder
 | Plate stops, motor keeps turning | clutch slips: too much brass or a jam | Switch POWER off, then clear the jam. Do not leave the feeder running unattended: a jam does not stop the motor. If it slips with a normal fill, tighten the knob to the stop and check that all `clutch.springs_fitted` springs are in |
 | Motor stalls or strains on a jam | clutch holds too much | Fit fewer springs (`clutch.springs_fitted`). The gearbox has no other protection |
 | Plate drags on the deck, or a case rim wedges under the plate | plate too low or too high over the deck: the hub was set with the untrimmed gauge, or the plate is warped, or the motor shaft has play | [Reset the plate gap](#reset-the-plate-gap) |
-| Cap comes loose while running | plate turns the wrong way | Check the direction as on the [wiring](wiring.md) page (first power-up) and swap the cores at the motor terminals if it is wrong |
+| Cap comes loose while running | plate turns the wrong way | Check the direction as on the [wiring](wiring.mdx) page (first power-up) and swap the cores at the motor terminals if it is wrong |
 | Feeder turns on the stand tube | clamp loose | Tighten both clamp screws (on their washers) |
 
 ## Motor and tube-full stop
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Motor never stops with a full tube, or the stop test fails | sensor too far from the brass, sensor of the wrong type or leaking, timer relay not in mode P8, or relay contact stuck | Switch POWER off and do not run the feeder until the stop test passes. Screw the sensor in until its face touches the window, then tighten the lock nut. Fallback: thinner window (`drop_tube.window_t` 0.6). Check the sensor as on the [wiring](wiring.md) page and the module mode (P8). If both are right, replace the timer relay module |
+| Motor never stops with a full tube, or the stop test fails | sensor too far from the brass, sensor of the wrong type or leaking, timer relay not in mode P8, or relay contact stuck | Switch POWER off and do not run the feeder until the stop test passes. Screw the sensor in until its face touches the window, then tighten the lock nut. Fallback: thinner window (`drop_tube.window_t` 0.6). Check the sensor as on the [wiring](wiring.mdx) page and the module mode (P8). If both are right, replace the timer relay module |
 | Motor stops and starts with every case | timer delay too short | Set a longer OP on the timer relay module (start 0.5 s), so only a full tube stops the motor |
 | Motor does not start at low speed | PWM duty too low to start the gearbox | Turn the knob up until it starts, then back down to the lowest speed that still runs |
 

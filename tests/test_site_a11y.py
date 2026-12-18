@@ -1,26 +1,27 @@
 """Built-site accessibility (WCAG 2.2 AA via Playwright + axe-core) and interactive page checks.
 
-Skips cleanly when `site/` has not been built yet so unit-only `pytest` runs without MkDocs.
-Run after `build.py --no-test --guide` and `mkdocs build --strict`.
+Skips cleanly when `site/build/` has not been built yet so unit-only `pytest` runs without the site.
+Run after `build.py --no-test --guide` and `pnpm build` in `site/`.
 """
 
 import functools
 import http.server
 import importlib
+import json
 import os
 import threading
 from pathlib import Path
-from urllib.parse import urlparse
 
 import pytest
 
-from tools import social_card
-
 ROOT = Path(__file__).parent.parent
-SITE = ROOT / "site"
-AXE_JS = ROOT / "vendor" / "axe-core-4.14.1.min.js"
+SITE = ROOT / "site" / "build"
+# axe-core is a devDependency of the site (site/package.json)
+AXE_JS = ROOT / "site" / "node_modules" / "axe-core" / "axe.min.js"
 WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
-SITE_PREFIX = urlparse(social_card.site_value("site_url")).path.rstrip("/")
+SITE_PREFIX = json.loads((ROOT / "site" / "site.json").read_text(encoding="utf-8"))["baseUrl"].rstrip("/")
+# the pages with a BuildGuide component: it renders after its data has loaded
+COMPONENT_PAGES = {"bom/", "assembly/", "wiring/"}
 REQUIRE_A11Y = bool(os.environ.get("REQUIRE_SITE_A11Y"))
 
 
@@ -54,7 +55,7 @@ class _SiteHandler(http.server.SimpleHTTPRequestHandler):
 @pytest.fixture(scope="module")
 def site_url():
     if not (SITE / "index.html").is_file():
-        msg = "site/ not built; run `build.py --no-test --guide` and `mkdocs build --strict` first"
+        msg = "site/build/ not built; run `build.py --no-test --guide` and `pnpm build` in site/ first"
         if REQUIRE_A11Y:
             pytest.fail(msg)
         pytest.skip(msg)
@@ -88,15 +89,15 @@ def _wait_settled(page, rel_path: str) -> None:
     page.wait_for_load_state("networkidle")
     if rel_path == "configurator/":
         page.wait_for_selector("#configurator-bom tr", timeout=10_000)
-    elif page.locator("[data-buildguide]").count() > 0:
-        page.wait_for_selector("[data-buildguide].ag-guide", timeout=15_000)
+    elif rel_path in COMPONENT_PAGES:
+        page.wait_for_selector(".ag-guide", timeout=15_000)
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 @pytest.mark.parametrize("width", [390, 1440])
 def test_built_site_passes_axe_wcag22_aa(browser, site_url, scheme, width):
     pages = _site_pages()
-    assert pages, "no built pages found under site/"
+    assert pages, "no built pages found under site/build/"
     context = browser.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme)
     page = context.new_page()
     violations: list[str] = []
@@ -144,7 +145,7 @@ def test_assembly_page_mounts_buildguide_assembly_without_viewer_iframe(browser,
         page.goto(f"{site_url}assembly/", wait_until="domcontentloaded")
         _wait_settled(page, "assembly/")
         assert page.locator("iframe[src*='viewer.html']").count() == 0
-        assert page.locator("[data-buildguide='assembly'].ag-guide").count() == 1
-        assert page.locator("[data-buildguide='assembly'] .ag-asm-go").count() > 0
+        assert page.locator(".ag-guide .ag-assembly").count() == 1
+        assert page.locator(".ag-guide .ag-asm-go").count() > 0
     finally:
         context.close()

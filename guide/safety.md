@@ -36,7 +36,7 @@ If the plate does not stop, or does not start again, switch POWER off and do not
 
 ## First run
 
-Do these once, in this order, after the [wiring](wiring.md) and before the first session. The bowl stays empty until step 4.
+Do these once, in this order, after the [wiring](wiring.mdx) and before the first session. The bowl stays empty until step 4.
 
 1. **Clutch slip.** Unplug the 12 V supply. Hook a luggage scale into a plate notch and pull along the rim until the plate turns on the clutch; the worm gear holds the motor side. Pull as flat and as close to the rim direction as the wall allows; a pull at an angle reads high. Read the highest force.
     - Limit: slip torque is that force times 0.115 m. It must be at most 2.1 Nm (estimate), a reading of at most 18 N (1.8 kg on the scale).

@@ -22,34 +22,39 @@ jobs:
     uses: LandinHaus/workflows/.github/workflows/pages.yml@03c846446f0cb835b9bcba0bf3ae56f07d11a2ad # v0.7.1
     with:
       tag-pattern: '^v[0-9]+[.][0-9]+[.][0-9]+$'
-      output: site
+      output: site/build
       next-variable: SITE_NEXT
       # Runs in the release tag's tree for the root, so it uses only files every release has. As .devcontainer: libgl
       # for OCP, Python 3.14 (the runner's tool cache, as there is no setup step), the locked environment, the package
-      # itself; DejaVu is the font of the lid text. The root of a deploy gets the release's configurator print files
-      # (release-configurator.sh), /next/ never; without them the configurator page shows its notice.
+      # itself; DejaVu is the font of the lid text. The site (site/): pnpm pinned by .github/pnpm/package-lock.json,
+      # Node from .nvmrc through pnpm; the build of main for /next/ gets SITE_NEXT=true, which
+      # site/docusaurus.config.ts serves under /feeder/next/. The root of a deploy gets the release's configurator print
+      # files (release-configurator.sh), /next/ never; without them the configurator page shows its notice.
       build-command: |
         sudo apt-get update
         sudo apt-get install -y --no-install-recommends libgl1 libglu1-mesa fonts-dejavu-core
         python=$(ls -d "$RUNNER_TOOL_CACHE"/Python/3.14.*/x64 | sort -V | tail -n 1)/bin/python3
         "$python" -m venv .venv
         .venv/bin/pip install -r pylock.toml
-        .venv/bin/pip install -r requirements-guide.txt
         .venv/bin/pip install --no-deps -e .
         .venv/bin/python build.py --no-test --guide
-        if [ "${SITE_NEXT:-}" = true ]; then
-          export SITE_URL=https://rangefoundry.github.io/feeder/next/
-        fi
-        .venv/bin/mkdocs build --strict
+        export PNPM_HOME="$RUNNER_TEMP/pnpm"
+        export PATH="$PNPM_HOME/bin:$PATH"
+        npm ci --prefix .github/pnpm --ignore-scripts --no-audit --no-fund
+        mkdir -p "$PNPM_HOME/bin"
+        ln -sf "$PWD/.github/pnpm/node_modules/@pnpm/exe.linux-${RUNNER_ARCH,,}/pnpm" "$PNPM_HOME/bin/pnpm"
+        pnpm runtime set node "$(cat .nvmrc)" -g
+        pnpm --dir site install --frozen-lockfile --ignore-scripts
+        pnpm --dir site build
         tag=${SITE_RELEASE_TAG:-}
         if [ -n "$tag" ] && [ "${SITE_NEXT:-}" != true ]; then
           archive=$(mktemp)
           status=$(curl -sSL -o "$archive" -w '%{http_code}' \
             "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/configurator-$tag.tar.gz")
           if [ "$status" = 200 ]; then
-            mkdir -p site/configurator/data
-            tar -xzf "$archive" -C site/configurator/data
-            test -f site/configurator/data/manifest.json
+            mkdir -p site/build/configurator/data
+            tar -xzf "$archive" -C site/build/configurator/data
+            test -f site/build/configurator/data/manifest.json
           elif [ "$status" = 404 ]; then
             echo "::notice::release $tag has no configurator-$tag.tar.gz; the configurator page shows its notice"
           else
@@ -61,6 +66,6 @@ jobs:
         # 200 MB for /next/
         limit=800
         if [ "${SITE_NEXT:-}" = true ]; then limit=200; fi
-        size=$(du -sm site | cut -f1)
+        size=$(du -sm site/build | cut -f1)
         echo "site: $size MB"
         test "$size" -lt "$limit"

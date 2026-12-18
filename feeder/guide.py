@@ -1,4 +1,4 @@
-"""Build guide data for the BuildGuide MkDocs plugin (https://github.com/LandinHaus/buildguide): introduction
+"""Build guide data for the BuildGuide Docusaurus plugin (https://github.com/LandinHaus/buildguide): introduction
 BOM checklist and wiring board of the configured feeder. Printed parts and fasteners come from the part builders and the
 assembly, the other bought parts from the BOM file."""
 
@@ -91,7 +91,7 @@ def steps_detail_markdown(cfg: Config = CFG) -> str:
 
 def assembly_row_markdown(cfg: Config = CFG) -> str:
     """The assembly row of the introduction's "What you get" list, with the number of assembly steps."""
-    return f"1. [Assembly](assembly.md): {len(_viewer_steps(cfg))} steps in the viewer, and the assembled feeder as STEP and 3MF.\n"
+    return f"1. [Assembly](assembly.mdx): {len(_viewer_steps(cfg))} steps in the viewer, and the assembled feeder as STEP and 3MF.\n"
 
 
 def assembly_eyebrow_markdown(cfg: Config = CFG) -> str:

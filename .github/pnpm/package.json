@@ -1,0 +1,8 @@
+{
+  "name": "pnpm-ci",
+  "private": true,
+  "description": "The pnpm of the site's workflows (ci.yml, pages.yml), pinned with its lockfile; keep packageManager in site/package.json equal.",
+  "dependencies": {
+    "pnpm": "12.25.1"
+  }
+}
