@@ -1,0 +1,7 @@
+{
+  "title": "Feeder",
+  "description": "Parametric brass collator for reloading. Build guide, BOM and assembly steps generated from feeder/config.py.",
+  "url": "https://rangefoundry.github.io",
+  "baseUrl": "/feeder/",
+  "repo": "RangeFoundry/feeder"
+}

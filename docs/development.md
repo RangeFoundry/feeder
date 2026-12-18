@@ -37,15 +37,20 @@ Coverage:
 
 ## Build guide site
 
-The build guide is a MkDocs site with [BuildGuide](https://github.com/LandinHaus/buildguide) core 0.4.0 (`mkdocs.yml`, `hooks/buildguide.py`, pages in `guide/`): introduction, BOM checklist, wiring board and 3D assembly view from `feeder/guide.py`, the introduction's side view from `feeder/side_view.py` (a cut through the assembly), tilt and capacity from `docs/design.md`. Nothing generated is committed. In the container:
+The build guide is a [Docusaurus](https://docusaurus.io) site in `site/` with the [BuildGuide](https://github.com/LandinHaus/buildguide) plugin, its pages in `guide/`: introduction, BOM checklist, wiring board and 3D assembly view from `feeder/guide.py`, the introduction's side view from `feeder/side_view.py` (a cut through the assembly), tilt and capacity from `docs/design.md`. Logos, icon, link preview and theme colors come from [RangeFoundry/brand](https://github.com/RangeFoundry/brand). Nothing generated is committed. In the container:
 
 ```
-.venv/bin/pip install -r requirements-guide.txt
-.venv/bin/python build.py --no-test --guide   # build/guide/{buildguide.json,manifest.json}, guide/generated/assembly/
-.venv/bin/mkdocs build --strict               # site/
+.venv/bin/python build.py --no-test --guide   # build/guide/ (data, models, manifest.json), guide/generated/
+pnpm --dir site install
+pnpm --dir site build                         # site/build/
 ```
 
-`requirements-guide.txt` pins exact versions of every package this adds to the locked environment. To regenerate the pins after changing `mkdocs`, `mkdocs-material` or `pylock.toml`: in a new venv on Python 3.14, run `pip install -r pylock.toml` and `pip freeze`, then `pip install mkdocs==... mkdocs-material==...` and `pip freeze` again, and write the packages the second freeze adds below the first two lines. BuildGuide core 0.4.0 is vendored in `vendor/buildguide-0.4.0.tar.gz` and checked against `vendor/buildguide-0.4.0.SHA256SUMS`. To run the Playwright and axe WCAG 2.2 AA accessibility check on `site/`:
+- `site/scripts/markdown.mts` puts the snippets of `guide/generated/` and `docs/design.md` (`--8<-- "path:section"`) into the pages, and the commit the site is built from into the configurator's source link.
+- `site/scripts/table-layout.mts` lets inline code wrap after a dot and stacks tables with long cells on a phone.
+- The BuildGuide plugin validates `build/guide/buildguide.json` and publishes it with its models.
+- `pnpm --dir site test` runs the tests of these scripts, `pnpm --dir site typecheck` checks the types.
+
+To run the Playwright and axe WCAG 2.2 AA accessibility check on `site/build/`:
 
 ```
 .venv/bin/pip install -r requirements-a11y.txt
@@ -53,7 +58,7 @@ The build guide is a MkDocs site with [BuildGuide](https://github.com/LandinHaus
 REQUIRE_SITE_A11Y=1 .venv/bin/python -m pytest tests/test_site_a11y.py -q
 ```
 
-`.github/workflows/ci.yml` runs the tests and builds the guide on every pull request (job `build`, a required check). `.github/workflows/pages.yml` calls the shared Pages workflow of [LandinHaus/workflows](https://github.com/LandinHaus/workflows/blob/main/docs/ci-conventions.md#publishing-to-pages) with the build command, the output folder `site` and the release tag pattern. A run after each Release workflow run and a manual run on `main` build both editions into one site and deploy it to GitHub Pages:
+`.github/workflows/ci.yml` runs the tests and builds the guide on every pull request (job `build`, a required check). `.github/workflows/pages.yml` calls the shared Pages workflow of [LandinHaus/workflows](https://github.com/LandinHaus/workflows/blob/main/docs/ci-conventions.md#publishing-to-pages) with the build command, the output folder `site/build` and the release tag pattern. A run after each Release workflow run and a manual run on `main` build both editions into one site and deploy it to GitHub Pages:
 
 | Edition | Built from | Print files of the configurator |
 |---|---|---|
@@ -62,19 +67,13 @@ REQUIRE_SITE_A11Y=1 .venv/bin/python -m pytest tests/test_site_a11y.py -q
 
 - If a build fails, nothing is deployed. A pull request only builds itself merged into `main`, as the root.
 - The build command runs in the release tag's tree too, so it uses only files every release has.
-- The shared workflow passes no `GITHUB_TOKEN` to the build, so `hooks/repo_facts.py` calls the GitHub API without one. When that call is rate-limited, the deployed header has no version, stars or forks.
+- The shared workflow passes no `GITHUB_TOKEN` to the build, so `site/scripts/repo-facts.mts` calls the GitHub API without one. When that call is rate-limited, the deployed header has no version, stars or forks.
 - The `github-pages` environment must allow deployments from `main`.
-- `site_url` in `mkdocs.yml` reads `SITE_URL`; the build command sets it to the `/next/` address for that edition.
+- `site/docusaurus.config.ts` reads `SITE_NEXT` and serves that edition under `/feeder/next/`.
 
-Logo and favicon:
+The configurator page (`guide/configurator.md`, `site/src/configurator.js`) picks the options, lists the parts and the BOM for the choice and zips the print files in the browser.
 
-- `guide/assets/logo.svg` (light scheme), `logo-dark.svg` and `favicon.svg` (light and dark through `prefers-color-scheme`) use the brass and slate tokens of `guide/stylesheets/extra.css`.
-- `logo-black.svg`, `logo-white.svg`, `mark-black.svg` and `mark-white.svg` (the gear without the text) are one-colour versions for print and other backgrounds.
-- The link preview `guide/assets/social-card.png` is written by `tools/social_card.py` from the logo, the light tokens and `site_description`. After changing one of them, run `.venv/bin/pip install playwright==1.64.0`, `.venv/bin/python -m playwright install chromium` and `.venv/bin/python tools/social_card.py`, and commit the card.
-
-The configurator page (`guide/configurator.md`, `guide/javascripts/configurator.js`) picks the options, lists the parts and the BOM for the choice and zips the print files in the browser.
-
-- It reads `build/configurator/` through `hooks/configurator_files.py`, or falls back to the metadata-only `build/guide/manifest.json` from `build.py --guide` so options and parts to buy stay interactive without print files. Run `build.py --no-test --configurator` before `mkdocs build` to include the STL files locally.
+- It reads `build/configurator/` through `site/scripts/configurator-files.mts`, or falls back to the metadata-only `build/guide/manifest.json` from `build.py --guide` so options and parts to buy stay interactive without print files. Run `build.py --no-test --configurator` before `pnpm --dir site build` to include the STL files locally.
 - CI does not build the print files: `./release-configurator.sh` builds them from the release tag and attaches them to the release as `configurator-<tag>.tar.gz` and starts `pages.yml`, whose build of the root puts them on the site.
 - `/next/`, a release without that file and local builds without them show a notice for the missing print files while keeping the options and parts-to-buy list interactive. Print files are not published until a first feeder is built and tested, so no release has that file.
 

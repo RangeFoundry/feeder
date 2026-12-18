@@ -1,4 +1,4 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="guide/assets/logo-dark.svg"><img src="guide/assets/logo.svg" width="320" alt="RangeFoundry Feeder"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RangeFoundry/brand/v2.1.0/feeder/feeder-dark.svg"><img src="https://raw.githubusercontent.com/RangeFoundry/brand/v2.1.0/feeder/feeder-light.svg" width="320" alt="RangeFoundry Feeder"></picture></p>
 
 # Feeder
 
@@ -9,8 +9,8 @@
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/hUCSjDYNaa)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="guide/assets/feeder-dark.png">
-  <img src="guide/assets/feeder-light.png" alt="Render of the assembled feeder on its tilt mount" width="480">
+  <source media="(prefers-color-scheme: dark)" srcset="site/static/feeder-render-dark.png">
+  <img src="site/static/feeder-render-light.png" alt="Render of the assembled feeder on its tilt mount" width="480">
 </picture>
 
 A tilted plate turns under loose pistol brass, and the cases leave base down through a drop tube and a hose. Every part is generated from `feeder/config.py` with [build123d](https://github.com/gumyr/build123d) and exported as STL and STEP for your printer.
@@ -43,6 +43,6 @@ Print files are not published until a first feeder is built and tested, so this 
 
 - Code (the part generator in `feeder/`, scripts, tests, the simulation, the configurator and site templates) and the documentation and guide text: AGPL-3.0-or-later, see [LICENSE](LICENSE).
 - The parts it generates (STL, STEP), their renders and the BOM (`bom/`): CERN-OHL-S-2.0, see [LICENSES/CERN-OHL-S-2.0.txt](LICENSES/CERN-OHL-S-2.0.txt). The configurator's zip and release archive carry it as `LICENSE.txt`.
-- The Feeder name and logos: no open license, see [LICENSES/LicenseRef-Brand.txt](LICENSES/LicenseRef-Brand.txt).
+- The Feeder name and logos, which the site takes from [RangeFoundry/brand](https://github.com/RangeFoundry/brand): no open license, see [LicenseRef-Brand.txt](https://github.com/RangeFoundry/brand/blob/main/LICENSES/LicenseRef-Brand.txt).
 
-The configurator page links the source of the commit the site is built from (`hooks/source_link.py`). A changed configurator links its own source: the repository address is in `guide/configurator.md`.
+The configurator page links the source of the commit the site is built from (`site/scripts/markdown.mts`). A changed configurator links its own source: the repository address is in `guide/configurator.md`.

@@ -7,7 +7,7 @@ Run in the dev container from the project root:
     .venv/bin/python build.py --variants   # also build/variants/<split>/: body and plate for each body split, with assembly
     .venv/bin/python build.py --plates     # also build/plates/<set>/: plate, exit insert, drop tube and its chain parts per plate
     .venv/bin/python build.py --configurator  # also build/configurator/: print files by content hash and manifest.json for the configurator (variants.py)
-    .venv/bin/python build.py --guide      # also build/guide/{buildguide.json,manifest.json} and guide/generated/ for mkdocs build (mkdocs.yml)
+    .venv/bin/python build.py --guide      # also build/guide/{buildguide.json,manifest.json,models/} and guide/generated/ for the site build (site/)
 
 build/<name>.stl and .step are in the modelled orientation, build/print/<name>.stl as the part goes on the bed.
 """
@@ -78,7 +78,7 @@ def main() -> int:
     parser.add_argument("--variants", action="store_true", help="also build body and plate for each body split to build/variants/")
     parser.add_argument("--plates", action="store_true", help="also build each plate set to build/plates/")
     parser.add_argument("--configurator", action="store_true", help="also write every option combination's print files and manifest.json to build/configurator/")
-    parser.add_argument("--guide", action="store_true", help="also write build/guide/buildguide.json and guide/generated/ for mkdocs build")
+    parser.add_argument("--guide", action="store_true", help="also write build/guide/ and guide/generated/ for the site build (site/)")
     args = parser.parse_args()
     print(f"{build_all()} parts in {BUILD}")
     if args.assembly:
@@ -109,7 +109,8 @@ def main() -> int:
         build_assembly(CFG, asm_dir, f"Body {CFG.body.split.replace('_', ' ')}, default configuration")
         data = BUILD / "guide" / "buildguide.json"
         data.parent.mkdir(parents=True, exist_ok=True)
-        guide_obj = guide.guide_data([name for name, _ in iter_parts(CFG)], models_dir=asm_dir / "models")
+        # the models next to the data file: the site plugin publishes them at their path relative to it
+        guide_obj = guide.guide_data([name for name, _ in iter_parts(CFG)], models_dir=data.parent / "models")
         data.write_text(json.dumps(guide_obj, indent=1), encoding="utf-8")
         print(f"built {data.relative_to(ROOT)}")
         meta = variants.write_metadata_manifest(BUILD / "guide")

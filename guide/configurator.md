@@ -1,10 +1,9 @@
 ---
 title: Configurator
-hide:
-  - toc
+hide_table_of_contents: true
 ---
 
-<div class="page-intro" markdown>
+<div class="page-intro">
 <p class="feeder-hero__eyebrow">Print files</p>
 
 # Configurator
@@ -14,12 +13,14 @@ Pick the options of your feeder to see the parts to buy for that choice. On a si
 [Source code](https://github.com/RangeFoundry/feeder/tree/@SOURCE_COMMIT@)
 </div>
 
-!!! warning "Untested design"
+:::warning[Untested design]
 
-    No feeder has been built from these files yet. Sizes marked unverified come from seller listings: measure on delivery.
+No feeder has been built from these files yet. Sizes marked unverified come from seller listings: measure on delivery.
 
-<div id="configurator-unavailable" class="admonition warning" hidden>
-<p class="admonition-title">No print files on this page</p>
+:::
+
+<div id="configurator-unavailable" class="theme-admonition theme-admonition-warning alert alert--warning" hidden>
+<p>No print files on this page</p>
 <p>This copy of the site has no print files yet. Pick your options to see the parts to buy below.</p>
 </div>
 
@@ -107,7 +108,7 @@ Changes the clutch carrier and the body core, and adds hub screws and nuts for t
 <tbody id="configurator-parts"></tbody>
 </table>
 
-<p class="configurator__actions"><button type="button" id="configurator-download" class="md-button md-button--primary">Download zip</button>
+<p class="configurator__actions"><button type="button" id="configurator-download" class="button button--primary">Download zip</button>
 <span id="configurator-summary"></span> <span id="configurator-status" role="status"></span></p>
 </div>
 <h2>Parts to buy</h2>

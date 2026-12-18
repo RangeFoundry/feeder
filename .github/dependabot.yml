@@ -61,3 +61,19 @@ updates:
         patterns:
           - '*'
         update-types: [minor, patch]
+  - package-ecosystem: npm
+    commit-message: { prefix: chore, include: scope }
+    directory: /site
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      all:
+        patterns:
+          - '*'
+        update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
+        update-types: [minor, patch]

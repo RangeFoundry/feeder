@@ -6,26 +6,8 @@ path = "**"
 SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
-# Names and logos: no open license (LICENSES/LicenseRef-Brand.txt).
-[[annotations]]
-path = ["guide/assets/favicon.svg", "guide/assets/logo*.svg", "guide/assets/mark-*.svg", "guide/assets/social-card.png"]
-SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
-SPDX-License-Identifier = "LicenseRef-Brand"
-
 # Hardware: the renders of the generated parts and the BOM (the part generator in feeder/ is code).
 [[annotations]]
-path = ["guide/assets/feeder-*.png", "bom/**"]
+path = ["site/static/feeder-render-*.png", "bom/**"]
 SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
 SPDX-License-Identifier = "CERN-OHL-S-2.0"
-
-# Vendored BuildGuide core 0.4.0 release archive (its license beside it; third-party components bundled inside carry their own license files).
-[[annotations]]
-path = "vendor/buildguide-0.4.0.*"
-SPDX-FileCopyrightText = "2026 the LandinHaus contributors"
-SPDX-License-Identifier = "MIT"
-
-# Vendored axe-core 4.14.1 for Playwright WCAG 2.2 AA accessibility checks (its license beside it).
-[[annotations]]
-path = "vendor/axe-core-4.14.1.*"
-SPDX-FileCopyrightText = "Deque Systems, Inc."
-SPDX-License-Identifier = "MPL-2.0"
