@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/RangeFoundry/feeder/compare/v0.4.1...v0.4.2) (2026-12-18)
+
+
+### Documentation
+
+* write down the CI deviations from the shared checklist ([#59](https://github.com/RangeFoundry/feeder/issues/59)) ([691fe2c](https://github.com/RangeFoundry/feeder/commit/691fe2cce1e213930d4623e5a87fabc11384bfad))
+
 ## [0.4.1](https://github.com/RangeFoundry/feeder/compare/v0.4.0...v0.4.1) (2026-12-09)
 
 
