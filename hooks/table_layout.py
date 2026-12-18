@@ -8,6 +8,7 @@ shows it as one block per row on a phone.
 import re
 
 STACK_FROM = 60  # characters in the longest cell
+STACK_ROW = 50  # sum of widest cell per column: multi-column tables wider than a phone screen
 
 CODE = re.compile(r"(?<!<pre>)<code>([^<]*)</code>")
 DOT = re.compile(r"(?<=[A-Za-z_])\.(?=[A-Za-z_])")
@@ -26,7 +27,17 @@ def stack(table: re.Match) -> str:
     body = table.group(1)
     head, _, rows = body.partition("</thead>")
     labels = [text(h).replace('"', "&quot;") for h in HEAD.findall(head)]
-    if not labels or max((len(text(c)) for _, c in CELL.findall(rows)), default=0) < STACK_FROM:
+    if not labels:
+        return table.group(0)
+    col_widths = [len(label) for label in labels]
+    longest = 0
+    for row_html in ROW.findall(rows):
+        for i, (_, cell_html) in enumerate(CELL.findall(row_html)):
+            width = len(text(cell_html))
+            longest = max(longest, width)
+            if i < len(col_widths):
+                col_widths[i] = max(col_widths[i], width)
+    if longest < STACK_FROM and sum(col_widths) < STACK_ROW:
         return table.group(0)
 
     def row(match: re.Match) -> str:

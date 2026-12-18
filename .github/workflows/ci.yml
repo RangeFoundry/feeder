@@ -100,6 +100,7 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install -r pylock.toml
           .venv/bin/pip install -r requirements-guide.txt
+          .venv/bin/pip install -r requirements-a11y.txt
           .venv/bin/pip install --no-deps -e .
       # guide data in the background while the test files run on the runner's cores
       - env:
@@ -117,6 +118,9 @@ jobs:
           wait "$guide" || { cat guide.log; exit 1; }
           exit "$tests"
       - run: .venv/bin/mkdocs build --strict
+      - run: |
+          .venv/bin/python -m playwright install --with-deps chromium
+          REQUIRE_SITE_A11Y=1 .venv/bin/python -m pytest tests/test_site_a11y.py -q
   # compares a pull request with its base: only a pull request runs the step, the job still reports on merge_group
   dependency-review:
     permissions:

@@ -134,6 +134,21 @@ def _export(name: str, builder, cfg: Config, out: Path) -> str:
     return digest
 
 
+def metadata_manifest(options: dict = OPTIONS) -> dict:
+    """Metadata-only manifest (options and BOM rows per choice, no STL files) for `build.py --guide`."""
+    bom = {key(BOM_DEPENDS, c): bom_rows(config(c)) for c in {key(BOM_DEPENDS, c): c for c in combinations(options)}.values()}
+    plates = {p: plate_rows(config({**combinations(options)[0], "plate": p})) for p in options["plate"]}
+    return {"options": {k: list(v) for k, v in options.items()}, "parts": {}, "bom": {"depends": list(BOM_DEPENDS), "rows": bom, "plate_rows": plates}}
+
+
+def write_metadata_manifest(out: Path = build.BUILD / "guide", options: dict = OPTIONS) -> Path:
+    """Write metadata-only manifest.json to `out` without building print STLs."""
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / "manifest.json"
+    path.write_text(json.dumps(metadata_manifest(options), indent=1), encoding="utf-8")
+    return path
+
+
 def build_configurator(out: Path = build.BUILD / "configurator", options: dict = OPTIONS) -> dict:
     """Export every part key of `options` to `out` and write out/manifest.json. Returns the manifest."""
     out.mkdir(parents=True, exist_ok=True)
@@ -143,9 +158,8 @@ def build_configurator(out: Path = build.BUILD / "configurator", options: dict =
         files = {k: _export(name, printed_parts(config(c))[name], config(c), out) for k, c in keys.items()}
         parts[name] = {"depends": list(deps), "files": files}
         print(f"built {name}: {len(files)} keys, {len(set(files.values()))} files")
-    bom = {key(BOM_DEPENDS, c): bom_rows(config(c)) for c in {key(BOM_DEPENDS, c): c for c in combinations(options)}.values()}
-    plates = {p: plate_rows(config({**combinations(options)[0], "plate": p})) for p in options["plate"]}
-    manifest = {"options": {k: list(v) for k, v in options.items()}, "parts": parts, "bom": {"depends": list(BOM_DEPENDS), "rows": bom, "plate_rows": plates}}
+    manifest = metadata_manifest(options)
+    manifest["parts"] = parts
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     # the release archive and the configurator's zip ship the print files with their license
     shutil.copyfile(build.ROOT / "LICENSES" / "CERN-OHL-S-2.0.txt", out / "LICENSE.txt")

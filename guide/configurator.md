@@ -9,7 +9,7 @@ hide:
 
 # Configurator
 
-Pick the options of your feeder. On a site with print files, the page lists the parts to print and the parts to buy for that choice and packs the print files into one zip. Print files are not published until a first feeder is built and tested: build them yourself with `build.py --configurator` (see docs/development.md in the repository).
+Pick the options of your feeder to see the parts to buy for that choice. On a site with print files, the page also lists the parts to print and packs them into one zip. Print files are not published until a first feeder is built and tested: build them yourself with `build.py --configurator` (see docs/development.md in the repository).
 
 [Source code](https://github.com/RangeFoundry/feeder/tree/@SOURCE_COMMIT@)
 </div>
@@ -20,7 +20,7 @@ Pick the options of your feeder. On a site with print files, the page lists the 
 
 <div id="configurator-unavailable" class="admonition warning" hidden>
 <p class="admonition-title">No print files on this page</p>
-<p>This copy of the site has no print files. You can still read the options.</p>
+<p>This copy of the site has no print files yet. Pick your options to see the parts to buy below.</p>
 </div>
 
 <div class="configurator">
@@ -98,6 +98,7 @@ Changes the clutch carrier and the body core, and adds hub screws and nuts for t
 </form>
 
 <div id="configurator-result" hidden>
+<div id="configurator-files">
 <h2>Print files</h2>
 <p>Every part prints once.</p>
 
@@ -108,6 +109,7 @@ Changes the clutch carrier and the body core, and adds hub screws and nuts for t
 
 <p class="configurator__actions"><button type="button" id="configurator-download" class="md-button md-button--primary">Download zip</button>
 <span id="configurator-summary"></span> <span id="configurator-status" role="status"></span></p>
+</div>
 <h2>Parts to buy</h2>
 <table data-stack>
 <thead><tr><th>Group</th><th>Part</th><th>Qty</th><th>Used in</th></tr></thead>

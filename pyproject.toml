@@ -24,7 +24,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0", "pytest-xdist==3.9.0", "pytest-cov==7.1.0", "ocp_vscode==4.4.0"]
+dev = ["jsonschema==4.26.0", "pytest==9.2.0", "pytest-xdist==3.9.0", "pytest-cov==7.1.0", "ocp_vscode==4.4.0"]
 sim = ["mujoco==4.1.0", "coacd==1.0.14"]
 
 [tool.setuptools.packages.find]

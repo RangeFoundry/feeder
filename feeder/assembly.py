@@ -10,10 +10,23 @@ import math
 from dataclasses import dataclass
 from typing import Literal
 
-from build123d import Box, Cone, Cylinder, Part, Plane, Pos, Rot
+from build123d import (
+    Box,
+    Circle,
+    Cone,
+    Cylinder,
+    Helix,
+    Location,
+    Part,
+    Plane,
+    Pos,
+    Rot,
+    sweep,
+)
 
 from feeder.config import CFG, Config
 from feeder.lib import fasteners
+from feeder.lib.cache import per_config
 from feeder.lib.features import d_bore, hex_prism
 from feeder.parts import (
     body,
@@ -161,6 +174,26 @@ def placed(cfg: Config = CFG, tilt: float | None = None) -> list[Placed]:
         out = [Placed(p.name, p.shape, p.kind, p.step, (n if p.name.endswith("0") else tuple(-v for v in n)), p.bought, p.tool)
                if p.name.startswith("body_half") else p for p in out]
     return out
+
+
+@per_config
+def spring(cfg: Config = CFG) -> Part:
+    """A clutch spring at its working length, standing on z = 0: a wire on a helix, drawn for the assembly view."""
+    wire, length = 0.8, sc.spring_working_length(cfg)
+    path = Helix(pitch=length / 6, height=length - wire, radius=cfg.spring.od / 2 - wire / 2, center=(0, 0, wire / 2))
+    coil = sweep(Plane(path ^ 0) * Circle(wire / 2), path=path, is_frenet=True)
+    if not isinstance(coil, Part):  # a swept face is a solid; the stubs also allow a Sketch
+        raise TypeError(f"spring sweep gave {type(coil).__name__}")
+    return coil
+
+
+def spring_seats(cfg: Config = CFG) -> list[Location]:
+    """Where each fitted clutch spring stands on the pressure disc's pocket floor, body frame. Only the assembly view
+    draws the springs, at the disc's step: the exports and the assembly checks leave catalogue springs out."""
+    c, zc = cfg.clutch, sc.levels(cfg)
+    floor, r = zc.ring_floor - zc.floor_top + c.disc_t - c.spring_pocket_depth_disc, c.spring_pcd / 2
+    turns = [2 * math.pi * i / c.springs_fitted for i in range(c.springs_fitted)]
+    return [Location((r * math.cos(a), r * math.sin(a), floor)) for a in turns]
 
 
 @dataclass(frozen=True)

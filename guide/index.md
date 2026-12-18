@@ -51,7 +51,7 @@ The plate pockets take base-down cases. Mouth-down cases sit high and fall back 
 
 <div class="feeder-rows" markdown>
 
-1. [Configurator](configurator.md): on a site built with print files, pick your options to get the parts list and the print files. Print files are not published until a first feeder is built and tested: build them yourself with `build.py --configurator` (docs/development.md in the repository).
+1. [Configurator](configurator.md): pick your options to see the parts to buy, and on a site built with print files get the print files too. Print files are not published until a first feeder is built and tested: build them yourself with `build.py --configurator` (docs/development.md in the repository).
 1. [BOM](bom.md): tick the parts off as you buy and print them.
 --8<-- "guide/generated/assembly-row.md"
 1. [Wiring](wiring.md): the electronics box, with the sensor and diode checks.

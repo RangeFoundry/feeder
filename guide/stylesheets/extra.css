@@ -108,8 +108,10 @@
   display: flex;
 }
 
-/* Links in running text: a 44 px target without taller lines */
+/* Links in running text: underlined at rest (WCAG 1.4.1) and a 44 px target without taller lines */
 .md-typeset a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
   padding-block: 11px;
 }
 
@@ -322,6 +324,27 @@ html .md-footer-meta.md-typeset .md-social__link {
 }
 
 /* BuildGuide components take the same tokens (their own defaults are green) */
+.ag-guide .md-typeset__scrollwrap,
+.ag-guide .md-typeset__table {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+@media screen {
+  [data-md-color-scheme="slate"] .ag-guide {
+    color-scheme: dark;
+    --ag-board-filter: invert(0.9) hue-rotate(180deg);
+  }
+
+  body[data-md-color-scheme]:not([data-md-color-scheme="slate"]) .ag-guide {
+    color-scheme: light;
+    --ag-board-filter: none;
+  }
+}
+
 [data-md-color-scheme] .ag-guide {
   --ag-page: var(--page);
   --ag-surface: var(--page);
@@ -368,10 +391,30 @@ html .md-footer-meta.md-typeset .md-social__link {
   color: var(--page);
 }
 
+/* Keep the wire navigation bar in flow so it never overlaps the board toolbar above it when scrolled above the board */
+[data-md-color-scheme] .ag-guide .ag-wire-navigation {
+  position: static;
+}
+
+[data-md-color-scheme] .ag-guide .ag-asm-controls button {
+  padding: 7px 11px;
+  border: 1px solid var(--ag-control-line);
+  border-radius: 5px;
+  background: var(--ag-surface);
+  color: var(--ag-control-ink);
+  font-size: 13px;
+}
+
+[data-md-color-scheme] .ag-guide .ag-asm-controls button:hover:not(:disabled) {
+  background: var(--ag-control-hover);
+}
+
 [data-md-color-scheme] .ag-guide :is(
   .ag-search input,
   .ag-board-toolbar select,
   .ag-board-controls button,
+  .ag-asm-controls button,
+  .ag-asm-go,
   .ag-quiet,
   .ag-have,
   .ag-verify,
@@ -866,33 +909,7 @@ html .md-footer-meta.md-typeset .md-social__link {
   margin: 0;
 }
 
-/* Assembly viewer: a hairline frame with a label bar above the iframe */
-.md-typeset .assembly-viewer {
-  margin-top: 24px;
-  border: 1px solid var(--line);
-}
-
-.md-typeset .assembly-viewer__bar {
-  margin: 0;
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
-  font-family: var(--md-code-font-family);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.md-typeset .assembly-viewer iframe {
-  display: block;
-  width: 100%;
-  height: 75svh;
-  border: 0;
-}
-
-/* The assembly page prints its step list in place of the viewer */
+/* The assembly page prints its step list in place of the 3D assembly view */
 .print-only {
   display: none;
 }
@@ -902,7 +919,7 @@ html .md-footer-meta.md-typeset .md-social__link {
     display: block;
   }
 
-  .assembly-viewer {
+  .ag-assembly {
     display: none;
   }
 }

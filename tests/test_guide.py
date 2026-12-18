@@ -2,12 +2,17 @@
 
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import build
+import variants
 from feeder import assembly, guide
 from feeder.config import CFG
+from hooks import buildguide as bg_hook
+from hooks import configurator_files
 
-DESIGN = Path(__file__).parent.parent / "docs" / "design.md"
+ROOT = Path(__file__).parent.parent
+DESIGN = ROOT / "docs" / "design.md"
 
 
 def test_bom_checklist_has_every_part_once_with_unique_ids():
@@ -95,3 +100,87 @@ def test_plate_groups_table_has_each_group_of_the_configurator_options():
 def test_bom_hose_follows_the_plate_set():
     revolver = replace(CFG, case_plate=replace(CFG.case_plate, caliber="revolver"))
     assert "Clear PVC hose 19 mm ID x 24 mm OD" in [i["part"] for i in guide.bom_items([], revolver)]
+
+
+def test_guide_data_emits_format_version_1_and_validates_against_schema():
+    data = guide.guide_data([name for name, _ in build.iter_parts()])
+    assert data["formatVersion"] == 1
+    assert bg_hook.validate_guide(data, ROOT) == []
+    assert not (ROOT / "feeder" / "viewer.html").exists()
+    asm = data["assembly"]
+    assert [s["title"] for s in asm["steps"]] == [line.split(". ", 1)[1] for line in guide.steps_markdown().splitlines()]
+    assert asm["parts"]
+    assert asm["fasteners"]
+    assert asm["models"]
+
+
+def test_assembly_view_seats_the_springs_at_the_disc_step_and_leaves_tools_out():
+    placed = {p.name: p for p in assembly.placed(CFG)}
+    asm = guide.guide_data([name for name, _ in build.iter_parts()])["assembly"]
+    step = {p["id"]: p["step"] for p in asm["parts"]}
+    springs = [p for p in step if p.startswith("slip_clutch_spring_")]
+    assert len(springs) == CFG.clutch.springs_fitted
+    assert {step[s] for s in springs} == {step["slip_clutch_disc"]}
+    assert not {n for n, p in placed.items() if p.tool} & set(step)
+    for seat in assembly.spring_seats(CFG):
+        spring = seat * assembly.spring(CFG)
+        for host in ("slip_clutch_disc", "slip_clutch_knob"):  # seated in the pockets of both, cutting neither
+            other = placed[host].shape
+            assert spring.distance_to(other) < 0.01, f"spring at {seat} is off {host}"
+            common = spring & other
+            assert (common.volume if common.solids() else 0.0) < 1e-3, f"spring at {seat} cuts {host}"
+
+
+def test_wiring_board_has_wire_gauges_and_diode_bands():
+    board = guide.wiring_board()
+    assert board["kinds"]["diode"]["band"] is True
+    assert board["parts"]["D1"]["kind"] == "diode"
+    assert board["parts"]["D2"]["kind"] == "diode"
+    assert {"key": "diode", "text": "Silver ring = cathode"} in board["legend"]
+    by_no = {c["no"]: c for step in board["steps"] for c in step["connections"]}
+    for n in range(1, 8):
+        assert by_no[str(n)]["size"] == "0.75 mm²"
+    for n in (*range(8, 16), 17):
+        assert by_no[str(n)]["size"] == "0.34 mm²"
+    assert "size" not in by_no["16"]  # D2 bare cathode lead
+    for n in ("21", "22"):
+        assert by_no[n]["size"] == "2 x 0.34 mm²"
+        assert by_no[n]["cable"] == "Motor cable"
+
+
+def test_metadata_manifest_matches_options_and_resolves_bom():
+    manifest = variants.metadata_manifest()
+    assert manifest["options"] == {k: list(v) for k, v in variants.OPTIONS.items()}
+    assert manifest["parts"] == {}
+    default_choice = {k: v[0] for k, v in variants.OPTIONS.items()}
+    for choice in variants.combinations():
+        parts, rows = variants.resolve(manifest, choice)
+        assert parts == {}
+        assert rows
+    _, rev_rows = variants.resolve(manifest, {**default_choice, "plate": "revolver"})
+    assert any("19 mm ID x 24 mm OD" in r["part"] for r in rev_rows)
+    _, gen_rows = variants.resolve(manifest, {**default_choice, "hub": "generic_8mm_flange"})
+    assert any("Generic 8 mm aluminium flange coupling" in r["part"] for r in gen_rows)
+
+
+def test_configurator_hook_uses_metadata_manifest_without_overwriting_full(tmp_path):
+    cfg_file = tmp_path / "mkdocs.yml"
+    cfg_file.write_text("", encoding="utf-8")
+    meta_dir = tmp_path / "build" / "guide"
+    meta_dir.mkdir(parents=True)
+    (meta_dir / "manifest.json").write_text('{"kind": "metadata"}', encoding="utf-8")
+    site = tmp_path / "site"
+    cfg = SimpleNamespace(config_file_path=str(cfg_file), site_dir=str(site))
+
+    configurator_files.on_post_build(cfg)
+    assert (site / "configurator" / "data" / "manifest.json").read_text(encoding="utf-8") == '{"kind": "metadata"}'
+
+    full_dir = tmp_path / "build" / "configurator"
+    full_dir.mkdir(parents=True)
+    (full_dir / "manifest.json").write_text('{"kind": "full"}', encoding="utf-8")
+    (full_dir / "LICENSE.txt").write_text("license", encoding="utf-8")
+    (full_dir / "abc.stl").write_bytes(b"stl")
+
+    configurator_files.on_post_build(cfg)
+    assert (site / "configurator" / "data" / "manifest.json").read_text(encoding="utf-8") == '{"kind": "full"}'
+    assert (site / "configurator" / "data" / "abc.stl").read_bytes() == b"stl"
