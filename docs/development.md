@@ -180,3 +180,5 @@ Other starts, 1.5 rpm, cases spilled of 250 (cases per hour). Spills count from 
 - release-please keeps one release pull request open from those commits.
 - The maintainer merges the release pull request by hand once its checks pass; that tags the version and creates the GitHub Release. No workflow merges it.
 - `./release-configurator.sh` (from a clean checkout) then publishes the configurator's print files for the version in the release manifest on main. The tag and GitHub Release appear only after the Release workflow finishes; until then the script stops with a message, so run it again once it has.
+
+CI runs its own pull request checks (`ci.yml`, `pr-title.yml`), a deviation from the CI checklist in LandinHaus/workflows [`docs/ci-conventions.md`](https://github.com/LandinHaus/workflows/blob/main/docs/ci-conventions.md), which asks for its shared `gates.yml`. [RangeFoundry/.github#16](https://github.com/RangeFoundry/.github/issues/16) moves them to `gates.yml` after the docs pass.

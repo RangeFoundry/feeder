@@ -45,7 +45,7 @@ jobs:
           permission-pull-requests: write
           permission-issues: write
       - id: release
-        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         with:
           token: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
           # release-please-config.json and .release-please-manifest.json hold the package settings (python: bumps pyproject.toml)
@@ -60,6 +60,6 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: LandinHaus/workflows/actions/finish-release@6fe14e791cbdc68042392a4b56dddb51f34a96ba # v0.10.0
+      - uses: LandinHaus/workflows/actions/finish-release@ad3f8c6a16b9a28a3d2638d8731f9b058c7339b2 # v0.10.1
         with:
           tag: ${{ needs.release-please.outputs.tag }}
