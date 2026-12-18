@@ -1,0 +1,44 @@
+{
+  "name": "feeder-site",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "start": "docusaurus start",
+    "build": "docusaurus build",
+    "typecheck": "tsc",
+    "test": "node --test scripts/*.test.mts"
+  },
+  "dependencies": {
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/plugin-content-docs": "3.10.2",
+    "@docusaurus/plugin-sitemap": "3.10.2",
+    "@docusaurus/theme-classic": "3.10.2",
+    "@landinhaus/docusaurus-plugin-buildguide": "4.0.0",
+    "@rangefoundry/brand": "github:RangeFoundry/brand#v2.1.0",
+    "pagefind": "1.6.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@docusaurus/theme-common": "3.10.2",
+    "@docusaurus/types": "3.10.2",
+    "@types/react": "19.3.4",
+    "axe-core": "4.14.1",
+    "typescript": "7.0.2"
+  },
+  "browserslist": {
+    "production": [
+      "last 2 chrome version",
+      "last 2 firefox version",
+      "last 2 safari version",
+      "last 2 edge version"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}

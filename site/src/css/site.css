@@ -1,0 +1,981 @@
+/* The Feeder site on top of @rangefoundry/brand/feeder/feeder-theme.css: its tokens mapped to Docusaurus's Infima,
+   Pagefind and BuildGuide, and the page elements of guide/. Brass for actions, slate for labels and control edges. */
+:root[data-theme] {
+  --accent-tint: color-mix(in srgb, var(--accent) 12%, var(--page));
+  --ifm-font-family-base: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ifm-font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ifm-heading-font-weight: 500;
+  --ifm-color-primary: var(--accent);
+  --ifm-color-primary-dark: color-mix(in srgb, var(--accent), #000 10%);
+  --ifm-color-primary-darker: color-mix(in srgb, var(--accent), #000 15%);
+  --ifm-color-primary-darkest: color-mix(in srgb, var(--accent), #000 30%);
+  --ifm-color-primary-light: color-mix(in srgb, var(--accent), #fff 10%);
+  --ifm-color-primary-lighter: color-mix(in srgb, var(--accent), #fff 15%);
+  --ifm-color-primary-lightest: color-mix(in srgb, var(--accent), #fff 30%);
+  --ifm-background-color: var(--page);
+  --ifm-background-surface-color: var(--page);
+  --ifm-color-content: var(--ink);
+  --ifm-color-content-secondary: var(--muted);
+  --ifm-font-color-base: var(--ink);
+  --ifm-font-color-secondary: var(--muted);
+  --ifm-heading-color: var(--ink);
+  --ifm-link-color: var(--accent);
+  --ifm-link-hover-color: var(--ink);
+  --ifm-color-emphasis-0: var(--page);
+  --ifm-color-emphasis-100: var(--surface);
+  --ifm-color-emphasis-200: var(--surface);
+  --ifm-color-emphasis-300: var(--line);
+  --ifm-color-emphasis-400: color-mix(in srgb, var(--line), var(--accent-2));
+  --ifm-color-emphasis-500: var(--accent-2);
+  --ifm-color-emphasis-600: color-mix(in srgb, var(--accent-2), var(--muted));
+  --ifm-color-emphasis-700: var(--muted);
+  --ifm-color-emphasis-800: color-mix(in srgb, var(--muted), var(--ink));
+  --ifm-color-emphasis-900: var(--ink);
+  --ifm-color-emphasis-1000: var(--ink);
+  --ifm-hover-overlay: var(--surface);
+  --ifm-toc-border-color: var(--line);
+  --ifm-table-border-color: var(--line);
+  --ifm-table-stripe-background: transparent;
+  --ifm-table-head-background: var(--surface);
+  --ifm-code-background: var(--surface);
+  --ifm-pre-background: var(--surface);
+  --ifm-pre-color: var(--ink);
+  --ifm-navbar-background-color: var(--page);
+  --ifm-navbar-link-color: var(--muted);
+  --ifm-navbar-link-hover-color: var(--ink);
+  --ifm-navbar-link-active-color: var(--ink);
+  --ifm-navbar-shadow: none;
+  --ifm-menu-color: var(--muted);
+  --ifm-menu-color-active: var(--accent);
+  --ifm-menu-color-background-active: var(--accent-tint);
+  --ifm-breadcrumb-item-background-active: var(--accent-tint);
+  --ifm-footer-background-color: var(--page);
+  --ifm-footer-color: var(--ink);
+  --ifm-footer-link-color: var(--ink);
+  --ifm-footer-link-hover-color: var(--accent);
+  --ifm-footer-title-color: var(--ink);
+
+  /* the search modal (Pagefind's component UI) */
+  --pf-background: var(--page);
+  --pf-text: var(--ink);
+  --pf-text-secondary: var(--muted);
+  --pf-text-muted: var(--muted);
+  --pf-border: var(--accent-2);
+  --pf-border-focus: var(--accent);
+  --pf-outline-focus: var(--accent);
+  --pf-hover: var(--surface);
+  --pf-mark: var(--ink);
+  --pf-skeleton: var(--surface);
+  --pf-skeleton-shine: var(--page);
+  --pf-font: var(--ifm-font-family-base);
+}
+
+.markdown {
+  line-height: 1.6;
+}
+
+.markdown h1 {
+  letter-spacing: -0.015em;
+}
+
+/* Prose lines of about 75 characters; tables, notes and components keep the full width */
+.markdown > :is(p, ul, ol) {
+  max-width: 62ch;
+}
+
+/* Labels in system mono: table heads, the configurator's options and the stacked-table cell labels */
+.markdown table th,
+#configurator-form label,
+.markdown table[data-stack] td:not(:first-child)::before {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Links in running text are underlined, so they do not rely on color against the text around them */
+:is(.markdown, .not-found) :is(p, li, td) > a:not(.button) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+:is(.navbar, .markdown, .not-found, .menu, .pagination-nav, .footer, .breadcrumbs, .theme-doc-toc-mobile) :is(a, button):focus-visible,
+.markdown :is(select, table):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Navbar: a page-colored bar, the wordmark as the title, a band of hairlines under it (src/theme/Navbar) */
+.navbar {
+  --ifm-navbar-item-padding-vertical: 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+.navbar__brand {
+  min-height: 44px;
+}
+
+.navbar__logo {
+  height: 36px;
+}
+
+.navbar .clean-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.menu__link {
+  min-height: 44px;
+  align-items: center;
+}
+
+/* Decoration only; --band: none on :root switches it off */
+.feeder-band {
+  display: var(--band, block);
+  height: 14px;
+  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(transparent 0 6px, var(--line) 6px 7px);
+}
+
+/* The repository link (src/components/RepoWidget.tsx) is an outlined button: icon, name, release, stars and forks */
+/* the widget is a navbar item: Infima hides those below 997 px, where the menu shows it */
+@media (min-width: 997px) {
+  .navbar__items .repo-widget {
+    display: flex;
+    min-height: 44px;
+  }
+}
+
+.repo-widget {
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  max-width: 15rem;
+  padding: 4px 12px;
+  border: 1px solid var(--accent-2);
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.repo-widget:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.navbar-sidebar .repo-widget {
+  margin: 8px 12px;
+}
+
+.repo-widget svg {
+  display: block;
+  fill: currentColor;
+}
+
+.repo-widget__icon svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.repo-widget__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.repo-widget__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--ifm-font-weight-semibold);
+}
+
+.repo-widget__facts {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.repo-widget__facts li {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.repo-widget__facts svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+/* spoken label of a fact: the icon is hidden from assistive technology, the count alone says nothing */
+.repo-widget__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Search (src/theme/SearchBar.tsx): Pagefind's button and field 44 px high (its own rules outrank any selector, its
+   variables do not); the button on --surface like a field */
+:is(pagefind-modal-trigger, pagefind-modal) {
+  --pf-input-height: 44px;
+  --pf-border-radius: 0;
+}
+
+pagefind-modal-trigger {
+  --pf-background: var(--surface);
+}
+
+/* The skip link, the breadcrumbs, the mobile "On this page" button and the footer links: 44 px targets */
+a[href$="__docusaurus_skipToContent_fallback"],
+.breadcrumbs__link,
+.theme-doc-toc-mobile > button,
+.footer__link-item {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.theme-doc-toc-mobile > button {
+  display: flex;
+  width: 100%;
+}
+
+/* Footer: a line above, the links in system mono */
+.footer {
+  border-top: 1px solid var(--line);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 13px;
+}
+
+.markdown a code {
+  background-color: var(--accent-tint);
+}
+
+/* A link alone in a table cell is a 44 px target, links inside a sentence stay inline (WCAG 2.2 target size exception) */
+.markdown td > a:only-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Inline code wraps at the <wbr> after a dot (scripts/table-layout.mts), never inside a name */
+.markdown code {
+  font-size: max(0.85em, 12px);
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* Notes in slate; the warnings are the untested-design notice: surface box, brass border, title as a label chip */
+.theme-admonition {
+  --ifm-alert-border-width: 1px;
+  --ifm-alert-border-left-width: 1px;
+  --ifm-alert-border-radius: 0;
+  --ifm-alert-border-color: var(--accent-2);
+  --ifm-alert-background-color: color-mix(in srgb, var(--accent-2) 12%, var(--page));
+  --ifm-alert-background-color-highlight: var(--surface);
+  --ifm-alert-foreground-color: var(--ink);
+  box-shadow: none;
+}
+
+.theme-admonition-warning {
+  --ifm-alert-border-color: var(--accent);
+  --ifm-alert-background-color: var(--surface);
+}
+
+.theme-admonition-warning > :first-child {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  padding: 2px 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.theme-admonition-warning > :first-child svg {
+  display: none;
+}
+
+/* Buttons: brass primary, slate-bordered secondary, square and 48 px high */
+.markdown .button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin: 0;
+  border: 1px solid var(--accent-2);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.markdown .button:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.markdown .button--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.markdown .button--primary:is(:hover, :focus-visible) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--page);
+}
+
+.markdown .button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* BuildGuide components sit on the page: no slab of their own (the expanded view and the sticky bar keep --ag-page as
+   an opaque fill); every other component color comes from the tokens, so none of BuildGuide's greens remain */
+html[data-theme] .ag-guide {
+  background: transparent;
+  --ag-font: var(--ifm-font-family-base);
+  --ag-page: var(--page);
+  --ag-surface: var(--page);
+  --ag-surface-head: var(--surface);
+  --ag-surface-soft: var(--surface);
+  --ag-surface-chip: var(--surface);
+  --ag-ink: var(--ink);
+  --ag-text: var(--ink);
+  --ag-muted: var(--muted);
+  --ag-accent: var(--accent);
+  --ag-primary: var(--accent);
+  --ag-primary-hover: var(--ink);
+  --ag-done: var(--accent);
+  --ag-done-bg: var(--accent-tint);
+  --ag-focus: var(--accent);
+  --ag-glow: var(--accent);
+  --ag-line: var(--line);
+  --ag-divider: var(--line);
+  --ag-detail-line: var(--line);
+  --ag-control-line: var(--accent-2);
+  --ag-control-ink: var(--ink);
+  --ag-control-hover: var(--surface);
+  --ag-placeholder-line: var(--muted);
+  --ag-swatch-line: var(--muted);
+  --ag-arrow: var(--muted);
+  --ag-row-arrow: var(--muted);
+  --ag-row-hover: var(--surface);
+  --ag-bom-hover: var(--surface);
+  --ag-row-selected: var(--accent-tint);
+  --ag-row-selected-bar: var(--accent);
+  --ag-step-current-bg: var(--accent-tint);
+  --ag-step-current-line: var(--accent);
+  /* the drawing's paper is light in both schemes: the light page as a literal */
+  --ag-board-paper: #f2eee6;
+}
+
+/* Dark scheme: the board panel, legend included, stays a light card around BuildGuide's light drawing (the light
+   tokens as literals) */
+html[data-theme="dark"] .ag-guide .ag-full-board {
+  color-scheme: light;
+  --ag-surface: #f2eee6;
+  --ag-ink: #1e1b17;
+  --ag-text: #1e1b17;
+  --ag-muted: #524b40;
+  --ag-line: #c9c0af;
+  --ag-divider: #c9c0af;
+  --ag-swatch-line: #524b40;
+  background: #f2eee6;
+  color: #1e1b17;
+}
+
+/* Board drawing: BuildGuide draws the done wire numbers on a green tint as an SVG attribute (buildguide-board.js);
+   CSS outranks it. The done numbers get the brass tint of the light scheme. */
+.ag-guide .ag-board-canvas rect[fill="#e1f7df"] {
+  fill: #e4dccc;
+}
+
+html[data-theme] .ag-guide .ag-primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--accent-ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+html[data-theme] .ag-guide .ag-primary:hover {
+  color: var(--page);
+}
+
+/* The wire navigation bar stays in flow, so it never covers the board toolbar above it */
+html[data-theme] .ag-guide .ag-wire-navigation {
+  position: static;
+}
+
+html[data-theme] .ag-guide .ag-asm-controls button {
+  padding: 7px 11px;
+  border: 1px solid var(--ag-control-line);
+  background: var(--ag-surface);
+  color: var(--ag-control-ink);
+  font-size: 13px;
+}
+
+html[data-theme] .ag-guide .ag-asm-controls button:hover:not(:disabled) {
+  background: var(--ag-control-hover);
+}
+
+/* 44 px targets for every control */
+html[data-theme] .ag-guide :is(
+  .ag-search input,
+  .ag-board-toolbar select,
+  .ag-board-controls button,
+  .ag-asm-controls button,
+  .ag-asm-go,
+  .ag-quiet,
+  .ag-have,
+  .ag-verify,
+  .ag-wire-row > button,
+  .ag-progress-tools button,
+  .ag-source-link
+) {
+  min-height: 44px;
+}
+
+html[data-theme] .ag-guide .ag-source-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The checkbox beside a connection: a 44 px high target */
+html[data-theme] .ag-guide .ag-wire-row > input[type="checkbox"] {
+  align-self: stretch;
+  min-height: 44px;
+  margin-block: 0;
+}
+
+html[data-theme] .ag-guide .ag-bom-table th {
+  font-family: var(--ifm-font-family-monospace);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html[data-theme] .ag-guide .ag-qty {
+  font-family: var(--ifm-font-family-monospace);
+}
+
+/* BuildGuide sets 9 to 11 px on labels, table heads and legends; 12 px is the floor here */
+html[data-theme] .ag-guide :is(
+  .ag-steps small,
+  .ag-source-link,
+  .ag-result-count,
+  .ag-status,
+  .ag-wire-row span,
+  .ag-wire-navigation span,
+  .ag-connection-detail small,
+  .ag-board-toolbar label,
+  .ag-board-legend span,
+  .ag-bom-table th,
+  .ag-part-cell small,
+  .ag-progress-tools button,
+  button small
+) {
+  font-size: 12px;
+}
+
+/* Phone and tablet browsers zoom into fields under 16 px */
+html[data-theme] .ag-guide :is(.ag-search input, .ag-board-toolbar select) {
+  font-size: 16px;
+}
+
+/* BOM rows: less padding when the component is narrow, the spec column keeps its share */
+@container (max-width: 600px) {
+  html[data-theme] .ag-guide :is(.ag-bom-table th, .ag-bom-table td) {
+    padding: 8px 10px;
+  }
+
+  html[data-theme] .ag-guide .ag-part-cell {
+    min-width: 0;
+    gap: 8px;
+  }
+}
+
+/* Tables with long cells (data-stack, set by scripts/table-layout.mts) show one block per row on a phone */
+@media screen and (max-width: 600px) {
+  .markdown table[data-stack] {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    border: 0;
+  }
+
+  .markdown table[data-stack] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .markdown table[data-stack] :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .markdown table[data-stack] tr {
+    margin-bottom: 0.8rem;
+    border: 1px solid var(--line);
+  }
+
+  .markdown table[data-stack] td {
+    min-width: 0;
+    padding: 0.5rem 0.7rem;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .markdown table[data-stack] td:first-child {
+    border-top: 0;
+    background: var(--surface);
+    font-weight: 600;
+  }
+
+  .markdown table[data-stack] td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+  }
+}
+
+/* Page intro of the configurator and assembly pages: eyebrow, title, lead */
+.page-intro .feeder-hero__eyebrow {
+  text-transform: uppercase;
+}
+
+.markdown .page-intro h1 {
+  margin: 0.3em 0;
+  font-size: 44px;
+  line-height: 1.1;
+}
+
+.page-intro > p:last-child {
+  font-size: 17px;
+  color: var(--muted);
+}
+
+/* Configurator: the form left and the results right above 900 px */
+.configurator {
+  display: grid;
+  gap: 40px;
+}
+
+@media screen and (min-width: 900px) {
+  .configurator {
+    grid-template-columns: minmax(360px, 1fr) minmax(0, 1.4fr);
+    align-items: start;
+  }
+}
+
+/* A fieldset is as wide as its longest option unless told otherwise, so the pickers shrink to the column */
+#configurator-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#configurator-unavailable[hidden] {
+  display: none;
+}
+
+/* One block per option: label, select, hint */
+#configurator-form p {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+#configurator-form label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+#configurator-form select {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--accent-2);
+  border-radius: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--ifm-font-family-base);
+  /* 16 px: phone browsers zoom into smaller fields */
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#configurator-form select:hover {
+  border-color: var(--accent);
+}
+
+/* Links in the hints and the parts to buy: a 44 px target without taller lines */
+:is(#configurator-result td, #configurator-form) a {
+  padding-block: 13px;
+}
+
+#configurator-result h2:first-child {
+  margin-top: 0;
+}
+
+.markdown #configurator-result table {
+  display: table;
+  border: 0;
+}
+
+.markdown #configurator-result :is(th, td) {
+  padding: 14px;
+  border: 0;
+  background: transparent;
+}
+
+.markdown #configurator-result th {
+  border-bottom: 1px solid var(--accent-2);
+}
+
+.markdown #configurator-result td {
+  border-top: 1px solid var(--line);
+}
+
+.configurator__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.configurator__actions span {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Part names wrap after an underscore (<wbr> from configurator.js), inside a part only when it is still too long */
+#configurator-parts td:first-child {
+  overflow-wrap: anywhere;
+}
+
+/* Themed images (GitHub's #gh-light-mode-only and #gh-dark-mode-only): the render of the current scheme only */
+html[data-theme="light"] .markdown img[src$="#gh-dark-mode-only"],
+html[data-theme="dark"] .markdown img[src$="#gh-light-mode-only"] {
+  display: none;
+}
+
+/* Render on the home page: the light and dark images share this selector */
+.markdown img[src*="feeder-render-"] {
+  width: 100%;
+  margin-top: 24px;
+  max-width: 520px;
+  height: auto;
+  border-radius: 4px;
+}
+
+/* Home page hero: text and drawing side by side above 900 px */
+.feeder-hero {
+  display: grid;
+  gap: 48px;
+  padding-top: 24px;
+  margin-bottom: 32px;
+}
+
+@media screen and (min-width: 900px) {
+  .feeder-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.feeder-hero__eyebrow {
+  margin: 0;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--accent-2);
+}
+
+.markdown .feeder-hero h1 {
+  margin: 0.4em 0;
+  font-size: 54px;
+  line-height: 1.08;
+}
+
+.feeder-hero__lead {
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.feeder-hero__actions,
+.feeder-intro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.feeder-intro__actions {
+  margin-top: 24px;
+}
+
+.feeder-hero__figure {
+  width: 100%;
+  max-width: 520px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  container-type: inline-size;
+}
+
+/* Side view from feeder/side_view.py, in mm: outlines, cut faces filled, numbers on leaders */
+.feeder-hero__drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  fill-rule: evenodd;
+  stroke: var(--accent-2);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.feeder-hero__drawing * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Outline of what lies behind the cut */
+.feeder-hero__behind {
+  fill: var(--accent-2);
+  fill-opacity: 0.1;
+  stroke-width: 1;
+}
+
+/* Parts drawn whole, in front of what they cover */
+.feeder-hero__whole {
+  fill: var(--surface);
+}
+
+.feeder-hero__cut {
+  fill: var(--accent-2);
+  stroke-width: 1;
+}
+
+.feeder-hero__plate {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.feeder-hero__optional {
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+}
+
+.feeder-hero__labels path {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.feeder-hero__labels circle {
+  fill: var(--muted);
+  stroke: none;
+}
+
+.feeder-hero__labels text,
+ul.feeder-hero__parts,
+.feeder-hero__figure figcaption {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* 15 of the drawing's 377 mm: at least 12 px down to a 302 px drawing (324 px on a 390 px phone) */
+.feeder-hero__labels text {
+  fill: var(--muted);
+  stroke: none;
+  font-size: 15px;
+  text-anchor: middle;
+}
+
+.feeder-hero__figure figcaption {
+  margin: 12px 0 0;
+}
+
+.markdown ul.feeder-hero__parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.markdown ul.feeder-hero__parts li {
+  margin: 0;
+}
+
+@media screen and (max-width: 600px) {
+  .markdown .feeder-hero h1 {
+    font-size: 34px;
+  }
+}
+
+/* Narrower drawing: 19 mm keeps the numbers at 12 px down to 239 px (254 px on a 320 px phone), the names take one
+   column */
+@container (max-width: 301px) {
+  .feeder-hero__labels text {
+    font-size: 19px;
+  }
+
+  .markdown ul.feeder-hero__parts {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Home page sections below the hero */
+.markdown .feeder-intro h2 {
+  margin: 0 0 24px;
+  padding-top: 48px;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.feeder-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.feeder-card {
+  padding: 24px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.feeder-card > :last-child {
+  margin-bottom: 0;
+}
+
+.feeder-card__label {
+  margin: 0 0 8px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+/* Numbered rows between hairlines, two columns above 820 px */
+.markdown .feeder-rows ol {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: row;
+}
+
+.markdown .feeder-rows li {
+  margin: 0;
+  padding: 16px 0 16px 40px;
+  border-top: 1px solid var(--line);
+  counter-increment: row;
+  break-inside: avoid;
+}
+
+.feeder-rows li::before {
+  content: counter(row, decimal-leading-zero);
+  float: left;
+  margin-left: -40px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--accent-2);
+}
+
+@media screen and (min-width: 820px) {
+  .markdown .feeder-rows ol {
+    columns: 2;
+    column-gap: 32px;
+  }
+}
+
+/* The intro shows Tilt, When and the capacity; the link length stays on the tilt page */
+.feeder-tilt :is(th, td):nth-child(4) {
+  display: none;
+}
+
+/* The assembly page prints its step list in place of the 3D assembly view */
+.print-only {
+  display: none;
+}
+
+/* Print: BuildGuide scales the boards to 700 px before printing; 10 mm margins leave 718 px on A4 and more on Letter */
+@page {
+  margin: 10mm;
+}
+
+@media print {
+  .print-only {
+    display: block;
+  }
+
+  .ag-assembly,
+  .feeder-band {
+    display: none;
+  }
+
+  .theme-admonition,
+  .ag-guide .ag-board-canvas {
+    print-color-adjust: exact;
+  }
+
+  .markdown :is(h1, h2, h3),
+  .ag-guide .ag-list-heading {
+    break-after: avoid;
+  }
+
+  .theme-admonition,
+  .ag-guide :is(.ag-full-board, .ag-wire-row) {
+    break-inside: avoid;
+  }
+
+  /* Controls: the home page buttons, the counters, the status line and the selected-connection panel. The tick boxes
+     of the BOM and the connection lists stay as a paper checklist. */
+  .markdown .button,
+  html[data-theme] .ag-guide :is(.ag-progress, .ag-result-count, .ag-status, .ag-connection-detail) {
+    display: none;
+  }
+
+  /* Links are underlined and external ones print their address, so they work on paper */
+  .markdown a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .markdown a[href^="http"]::after,
+  .ag-guide a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    overflow-wrap: anywhere;
+  }
+}

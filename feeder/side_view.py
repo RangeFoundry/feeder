@@ -1,5 +1,5 @@
 """Side view of the introduction page: the assembly at its tilt, seen from +x and cut through the middle plane
-(x = 0: shaft, exit, stand tube), as inline SVG in the colors of guide/stylesheets/extra.css."""
+(x = 0: shaft, exit, stand tube), as inline SVG in the colors of site/src/css/site.css."""
 
 import math
 from dataclasses import dataclass
