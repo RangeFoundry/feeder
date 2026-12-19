@@ -37,14 +37,20 @@ jobs:
         .venv/bin/pip install -r pylock.toml
         .venv/bin/pip install --no-deps -e .
         .venv/bin/python build.py --no-test --guide
-        export PNPM_HOME="$RUNNER_TEMP/pnpm"
-        export PATH="$PNPM_HOME/bin:$PATH"
-        npm ci --prefix .github/pnpm --ignore-scripts --no-audit --no-fund
-        mkdir -p "$PNPM_HOME/bin"
-        ln -sf "$PWD/.github/pnpm/node_modules/@pnpm/exe.linux-${RUNNER_ARCH,,}/pnpm" "$PNPM_HOME/bin/pnpm"
-        pnpm runtime set node "$(cat .nvmrc)" -g
-        pnpm --dir site install --frozen-lockfile --ignore-scripts
-        pnpm --dir site build
+        # shortcut: releases up to v0.4.2 are MkDocs, so the root builds them as before; drop this branch once the newest release has site/
+        if [ ! -f site/package.json ]; then
+          .venv/bin/pip install -r requirements-guide.txt
+          .venv/bin/mkdocs build --strict -d site/build
+        else
+          export PNPM_HOME="$RUNNER_TEMP/pnpm"
+          export PATH="$PNPM_HOME/bin:$PATH"
+          npm ci --prefix .github/pnpm --ignore-scripts --no-audit --no-fund
+          mkdir -p "$PNPM_HOME/bin"
+          ln -sf "$PWD/.github/pnpm/node_modules/@pnpm/exe.linux-${RUNNER_ARCH,,}/pnpm" "$PNPM_HOME/bin/pnpm"
+          pnpm runtime set node "$(cat .nvmrc)" -g
+          pnpm --dir site install --frozen-lockfile --ignore-scripts
+          pnpm --dir site build
+        fi
         tag=${SITE_RELEASE_TAG:-}
         if [ -n "$tag" ] && [ "${SITE_NEXT:-}" != true ]; then
           archive=$(mktemp)
