@@ -3,10 +3,11 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, reopened, synchronize]
   merge_group:
 permissions: {}
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   # Light for a release pull request that changes only versions and changelogs: lint-python and build skip,
@@ -14,22 +15,9 @@ jobs:
   release-pr:
     permissions: { contents: read }
     uses: LandinHaus/workflows/.github/workflows/release-pr.yml@6e321159371bfeddf2718ba899ec216db65cdb5d # v0.13.2
-  workflows:
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: actionlint
-        run: docker run --rm -v "$PWD:/repo" -w /repo docker.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
-      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
-        with:
-          # bumped by hand like the actionlint image above: Dependabot updates the action, not this version
-          version: 1.33.1
-          advanced-security: false
+  gates:
+    permissions: { contents: read, pull-requests: read }
+    uses: LandinHaus/workflows/.github/workflows/gates.yml@9dc07bb8bfc8eb37087a3ee9f9bc2ba8ec3aeca0 # v0.14.1
   # ruff and basedpyright from the hash-locked requirements-dev.txt. Rules are in pyproject.toml, the basedpyright
   # baseline in .basedpyright/baseline.json, the ruff baseline as noqa comments.
   lint-python:
@@ -67,13 +55,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      # build is the required check: a failed release check (a version that does not increase, a changelog without
-      # its heading) fails it too
-      - name: Release pull request check
-        if: ${{ needs.release-pr.result == 'failure' }}
-        run: |
-          echo "::error::the job release-pr failed"
-          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -130,15 +111,13 @@ jobs:
       - run: |
           .venv/bin/python -m playwright install --with-deps chromium
           REQUIRE_SITE_A11Y=1 .venv/bin/python -m pytest tests/test_site_a11y.py -q
-  # compares a pull request with its base: only a pull request runs the step, the job still reports on merge_group
-  dependency-review:
-    permissions:
-      contents: read
+  check:
+    if: always()
+    needs: [release-pr, gates, lint-python, build]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - if: github.event_name == 'pull_request'
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
-          fail-on-severity: high
-          fail-on-scopes: runtime, development, unknown
+          jobs: ${{ toJSON(needs) }}
+          allowed-skips: ${{ needs.release-pr.outputs.light == 'true' && 'release-pr, lint-python, build' || 'release-pr' }}
