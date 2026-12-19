@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.5.0](https://github.com/RangeFoundry/feeder/compare/v0.4.2...v0.5.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **guide:** emit formatVersion 1, metadata manifest, assembly view and axe check ([#47](https://github.com/RangeFoundry/feeder/issues/47))
+
+### Features
+
+* **guide:** emit formatVersion 1, metadata manifest, assembly view and axe check ([#47](https://github.com/RangeFoundry/feeder/issues/47)) ([acc2861](https://github.com/RangeFoundry/feeder/commit/acc2861ba50d2aa043f77b41d62c1132da121626))
+
+
+### Bug fixes
+
+* **pages:** build a MkDocs release tag for the root while the newest release predates the Docusaurus site ([#70](https://github.com/RangeFoundry/feeder/issues/70)) ([f76d886](https://github.com/RangeFoundry/feeder/commit/f76d886ee89926fb9ce3c6481ee26dba1cc23da6))
+
+
+### Documentation
+
+* **site:** move the guide site from MkDocs to Docusaurus with @rangefoundry/brand ([#52](https://github.com/RangeFoundry/feeder/issues/52)) ([205dcfd](https://github.com/RangeFoundry/feeder/commit/205dcfd358ef19f600fd3557f6966ce6e6347183))
+
 ## [0.4.2](https://github.com/RangeFoundry/feeder/compare/v0.4.1...v0.4.2) (2026-12-18)
 
 
